@@ -1,10 +1,10 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>NIFTY 50 &amp; SENSEX Institutional Signal &amp; Paper-Trade Dashboard v8 (Live Option Chain)</title>
+<title>NIFTY 50 &amp; SENSEX Institutional Signal &amp; Paper-Trade Dashboard v9 (15m Renko &amp; Candles)</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -177,11 +177,21 @@
   <!-- Chart -->
   <section class="glass-card mb-3 rounded-2xl p-3 sm:p-4">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5">
-        <button type="button" data-tf="1" class="tf-btn on rounded-md px-2.5 py-1 text-xs font-semibold">1m</button>
-        <button type="button" data-tf="5" class="tf-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">5m</button>
-        <button type="button" data-tf="15" class="tf-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">15m</button>
-        <button type="button" data-tf="60" class="tf-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">1H</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+          <button type="button" data-tf="1" class="tf-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">1m</button>
+          <button type="button" data-tf="5" class="tf-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">5m</button>
+          <button type="button" data-tf="15" class="tf-btn on rounded-md px-2.5 py-1 text-xs font-semibold">15m</button>
+          <button type="button" data-tf="60" class="tf-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">1H</button>
+        </div>
+        <div class="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+          <button type="button" data-ctype="RENKO" class="ctype-btn on rounded-md px-2.5 py-1 text-xs font-semibold">Renko</button>
+          <button type="button" data-ctype="CANDLE" class="ctype-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white">Candles</button>
+        </div>
+        <div class="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-2 py-1 text-[11px]">
+          <span class="text-slate-400">Brick:</span>
+          <input id="brickSizeInput" type="number" min="0" step="1" placeholder="Auto" class="w-14 bg-transparent font-semibold text-amber-300 focus:outline-none tabular-nums" />
+        </div>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" id="playBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">⏸ Pause</button>
@@ -454,7 +464,7 @@
   };
 
   const state = {
-    index: 'NIFTY', tf: 1, mode: 'DEMO', playing: true, strict: true, mtf: true, trail: true, sound: true, autoPaper: true,
+    index: 'NIFTY', tf: 15, chartType: 'RENKO', brickSize: 0, mode: 'DEMO', playing: true, strict: true, mtf: true, trail: true, sound: true, autoPaper: true,
     signalFilter: 'ALL',
     zones: { resistance: true, decision: true, support: true, vwap: true, st: true, ema: true, vp: true, vol: true, signals: true },
     data: {
@@ -480,7 +490,7 @@
     filterTxt: $('filterTxt'), strictBtn: $('strictBtn'), trailTxt: $('trailTxt'), trailBtn: $('trailBtn'),
     lastSigTxt: $('lastSigTxt'), lastSigTime: $('lastSigTime'), sendTgBtn: $('sendTgBtn'),
     chartWrap: $('chartWrap'), canvas: $('canvas'), hoverTip: $('hoverTip'),
-    playBtn: $('playBtn'), resetBtn: $('resetBtn'),
+    playBtn: $('playBtn'), resetBtn: $('resetBtn'), brickSizeInput: $('brickSizeInput'),
     dailyLockMsg: $('dailyLockMsg'), capitalInput: $('capitalInput'), riskPctInput: $('riskPctInput'), maxDailyLossInput: $('maxDailyLossInput'),
     sizingTxt: $('sizingTxt'), paperEquityTxt: $('paperEquityTxt'), openPosCount: $('openPosCount'),
     openPositionsList: $('openPositionsList'), journalSummaryTxt: $('journalSummaryTxt'), journalBody: $('journalBody'),
@@ -844,12 +854,98 @@
     return out.reverse();
   }
 
-  let memo = { key: null, cs: [], vw: [], st: [], adx: [], d1: 1, d5: 1, d15: 1, sigs: [] };
+  /* ---------- Renko Brick & Reversal Signal Engine ---------- */
+  function buildRenko(cs, customSize, meta) {
+    if (cs.length < 5) return { bricks: [], brickSize: 10 };
+    const atr = atrArr(cs, 14);
+    const autoSize = Math.max(meta.strikeStep === 100 ? 25 : 8, +(atr[atr.length - 1] * 0.85).toFixed(1));
+    const brickSize = customSize > 0 ? customSize : autoSize;
+
+    const bricks = [];
+    let ref = Math.round(cs[0].c / brickSize) * brickSize;
+    let dir = 0;
+    for (let i = 1; i < cs.length; i++) {
+      const price = cs[i].c;
+      const t = cs[i].t;
+      if (dir === 0) {
+        if (price >= ref + brickSize) {
+          while (price >= ref + brickSize) {
+            bricks.push({ o: ref, c: +(ref + brickSize).toFixed(2), h: +(ref + brickSize).toFixed(2), l: ref, dir: 1, t, v: cs[i].v || 0, cIdx: i });
+            ref = +(ref + brickSize).toFixed(2);
+          }
+          dir = 1;
+        } else if (price <= ref - brickSize) {
+          while (price <= ref - brickSize) {
+            bricks.push({ o: ref, c: +(ref - brickSize).toFixed(2), h: ref, l: +(ref - brickSize).toFixed(2), dir: -1, t, v: cs[i].v || 0, cIdx: i });
+            ref = +(ref - brickSize).toFixed(2);
+          }
+          dir = -1;
+        }
+      } else if (dir === 1) {
+        while (price >= ref + brickSize) {
+          bricks.push({ o: ref, c: +(ref + brickSize).toFixed(2), h: +(ref + brickSize).toFixed(2), l: ref, dir: 1, t, v: cs[i].v || 0, cIdx: i });
+          ref = +(ref + brickSize).toFixed(2);
+        }
+        if (price <= ref - 2 * brickSize) {
+          let lowEdge = +(ref - brickSize).toFixed(2);
+          while (price <= lowEdge - brickSize) {
+            bricks.push({ o: lowEdge, c: +(lowEdge - brickSize).toFixed(2), h: lowEdge, l: +(lowEdge - brickSize).toFixed(2), dir: -1, t, v: cs[i].v || 0, cIdx: i });
+            lowEdge = +(lowEdge - brickSize).toFixed(2);
+          }
+          ref = lowEdge;
+          dir = -1;
+        }
+      } else if (dir === -1) {
+        while (price <= ref - brickSize) {
+          bricks.push({ o: ref, c: +(ref - brickSize).toFixed(2), h: ref, l: +(ref - brickSize).toFixed(2), dir: -1, t, v: cs[i].v || 0, cIdx: i });
+          ref = +(ref - brickSize).toFixed(2);
+        }
+        if (price >= ref + 2 * brickSize) {
+          let highEdge = +(ref + brickSize).toFixed(2);
+          while (price >= highEdge + brickSize) {
+            bricks.push({ o: highEdge, c: +(highEdge + brickSize).toFixed(2), h: +(highEdge + brickSize).toFixed(2), l: highEdge, dir: 1, t, v: cs[i].v || 0, cIdx: i });
+            highEdge = +(highEdge + brickSize).toFixed(2);
+          }
+          ref = highEdge;
+          dir = 1;
+        }
+      }
+    }
+    return { bricks, brickSize };
+  }
+
+  function buildRenkoSignals(bricks, brickSize, cs, m1, m5, m15, meta) {
+    if (bricks.length < 4) return [];
+    const out = [];
+    for (let i = 1; i < bricks.length; i++) {
+      const prev = bricks[i - 1], cur = bricks[i];
+      if (cur.dir === prev.dir) continue;
+      const d15 = dirAtTime(m15, cur.t);
+      const d5 = dirAtTime(m5, cur.t);
+      const mtfOk = !state.mtf || (cur.dir === 1 ? (d5 === 1 && d15 === 1) : (d5 === -1 && d15 === -1));
+      if (!mtfOk) continue;
+
+      const type = cur.dir === 1 ? 'BUY' : 'SELL';
+      const dir = cur.dir;
+      const sig = {
+        type, i, t: cur.t, entry: cur.c,
+        sl: +(cur.c - dir * brickSize * 2).toFixed(2),
+        t1: +(cur.c + dir * brickSize * 2.5).toFixed(2),
+        t2: +(cur.c + dir * brickSize * 4.5).toFixed(2),
+        status: 'OPEN'
+      };
+      sig.status = evalStatus(sig, bricks.slice(i + 1));
+      out.push(sig);
+    }
+    return out.reverse();
+  }
+
+  let memo = { key: null, cs: [], vw: [], st: [], adx: [], d1: 1, d5: 1, d15: 1, sigs: [], renko: { bricks: [], brickSize: 10 } };
   function snapshot() {
     const k = state.index, arr = state.data[k].c1;
     const last = arr[arr.length - 1];
     // Include high & low so live intra-bar moves immediately re-evaluate signal status!
-    const key = [k, state.tf, state.strict, state.mtf, state.trail, arr.length,
+    const key = [k, state.tf, state.chartType, state.brickSize, state.strict, state.mtf, state.trail, arr.length,
       last ? last.t : 0, last ? last.c : 0, last ? last.h : 0, last ? last.l : 0].join('|');
     if (key !== memo.key) {
       const cs = aggregate(arr, state.tf);
@@ -859,9 +955,13 @@
       const m1 = getTfDirTimeline(arr, 1);
       const m5 = getTfDirTimeline(arr, 5);
       const m15 = getTfDirTimeline(arr, 15);
+      const renko = buildRenko(cs, state.brickSize, META[k]);
+      const sigs = state.chartType === 'RENKO'
+        ? buildRenkoSignals(renko.bricks, renko.brickSize, cs, m1, m5, m15, META[k])
+        : buildSignals(cs, vw, st, adx, m1, m5, m15, META[k]);
       memo = {
         key, cs, vw, st, adx, d1: m1.latestDir, d5: m5.latestDir, d15: m15.latestDir,
-        sigs: buildSignals(cs, vw, st, adx, m1, m5, m15, META[k])
+        renko, sigs
       };
     }
     return memo;
@@ -1002,7 +1102,8 @@
       const key = state.index + '|' + state.tf + '|' + s.t + '|' + s.type;
       if (state.seen.has(key)) continue;
       state.seen.add(key);
-      if (!silent && s.i >= cs.length - 2) {
+      const totalBars = state.chartType === 'RENKO' ? snapshot().renko.bricks.length : cs.length;
+      if (!silent && s.i >= totalBars - 2) {
         announce(s);
         if (state.autoPaper) openPaperTrade(s);
       }
@@ -1225,7 +1326,7 @@
       (bull ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300');
     el.trendDot.className = 'h-2 w-2 rounded-full ' + (bull ? 'bg-emerald-400' : 'bg-rose-400');
     el.trendTxt.textContent = (bull ? 'Bullish' : 'Bearish') + ' (' + state.tf + 'm)';
-    el.updatedText.textContent = state.tf + 'm • ' + istTime(last.t) + ' IST';
+    el.updatedText.textContent = state.tf + 'm' + (state.chartType === 'RENKO' ? ' Renko (Brick ' + snapshot().renko.brickSize + ')' : '') + ' • ' + istTime(last.t) + ' IST';
 
     if (state.mode === 'UPSTOX') {
       el.feedBadge.className = 'inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-blue-400';
@@ -1336,10 +1437,12 @@
     const plotW = W - pL - pR, plotH = H - pT - pB;
     ctx.clearRect(0, 0, W, H);
 
-    const { cs, vw, st, sigs } = snapshot();
+    const { cs, vw, st, sigs, renko } = snapshot();
     if (!cs.length) return;
-    const off = Math.max(0, cs.length - DISPLAY_BARS);
-    const view = cs.slice(off);
+    const isRenko = state.chartType === 'RENKO' && renko.bricks.length > 0;
+    const series = isRenko ? renko.bricks : cs;
+    const off = Math.max(0, series.length - DISPLAY_BARS);
+    const view = series.slice(off);
     const vwView = vw.slice(off);
     const stView = st.slice(off);
     const closesAll = cs.map((c) => c.c);
@@ -1423,10 +1526,10 @@
       });
       ctx.stroke(); ctx.restore();
     };
-    if (state.zones.vwap) drawLine(vwView, '#22d3ee', 1.6);
-    if (state.zones.ema) { drawLine(e4, '#a78bfa', 1.2); drawLine(e9, '#f472b6', 1.2); }
+    if (!isRenko && state.zones.vwap) drawLine(vwView, '#22d3ee', 1.6);
+    if (!isRenko && state.zones.ema) { drawLine(e4, '#a78bfa', 1.2); drawLine(e9, '#f472b6', 1.2); }
 
-    if (state.zones.st && stView.length > 1) {
+    if (!isRenko && state.zones.st && stView.length > 1) {
       for (let i = 1; i < stView.length; i++) {
         ctx.strokeStyle = stView[i].dir === 1 ? '#2dd4bf' : '#fb7185';
         ctx.lineWidth = 1.5;
@@ -1486,7 +1589,7 @@
         '<span class="text-slate-400">' + istTime(hc.t) + ' IST</span> • ' +
         'O:' + fmt(hc.o, 1) + ' H:<span class="text-emerald-400">' + fmt(hc.h, 1) + '</span> ' +
         'L:<span class="text-rose-400">' + fmt(hc.l, 1) + '</span> C:<span class="text-amber-300">' + fmt(hc.c, 1) + '</span>' +
-        ' • VWAP:' + fmt(vwView[state.hoverIdx], 1) +
+        (isRenko ? ' • Brick:' + renko.brickSize : ' • VWAP:' + fmt(vwView[state.hoverIdx] || hc.c, 1)) +
         (hSig ? ' • <strong class="' + (hSig.type === 'BUY' ? 'text-emerald-400' : 'text-rose-400') + '">' + hSig.type + '</strong>' : '');
     } else {
       el.hoverTip.classList.add('hidden');
@@ -1727,7 +1830,7 @@
     const rect = el.chartWrap.getBoundingClientRect();
     const x = clientX - rect.left;
     const pL = 10, pR = 66, plotW = rect.width - pL - pR;
-    const len = Math.min(snapshot().cs.length, DISPLAY_BARS);
+    const snap = snapshot(); const len = Math.min((state.chartType === 'RENKO' && snap.renko.bricks.length ? snap.renko.bricks.length : snap.cs.length), DISPLAY_BARS);
     state.hoverIdx = (!len || x < pL || x > rect.width - pR) ? -1
       : Math.min(len - 1, Math.max(0, Math.floor(((x - pL) / plotW) * len)));
     renderChart();
@@ -1753,6 +1856,18 @@
     checkAlerts(true);
     if (state.mode === 'UPSTOX') fetchUpstox(false, false); else renderAll();
   }));
+
+  document.querySelectorAll('.ctype-btn').forEach((b) => b.addEventListener('click', () => {
+    state.chartType = b.dataset.ctype; state.hoverIdx = -1;
+    setActive('.ctype-btn', 'data-ctype', state.chartType, 'ctype-btn on rounded-md px-2.5 py-1 text-xs font-semibold', 'ctype-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white');
+    state.seen = new Set(); checkAlerts(true); renderAll();
+  }));
+
+  el.brickSizeInput.addEventListener('input', () => {
+    const v = Number(el.brickSizeInput.value);
+    state.brickSize = v > 0 ? v : 0;
+    state.seen = new Set(); checkAlerts(true); renderAll();
+  });
 
   document.querySelectorAll('.tf-btn').forEach((b) => b.addEventListener('click', () => {
     state.tf = Number(b.dataset.tf); state.hoverIdx = -1;
@@ -1986,6 +2101,6 @@
 </script>
 </body>
 </html>
-```
+
 
 
