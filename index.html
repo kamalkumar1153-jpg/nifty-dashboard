@@ -82,7 +82,7 @@
   </div>
 </div>
 
-<div class="mx-auto max-w-4xl px-3 pt-4 sm:px-6">
+<div class="mx-auto max-w-6xl px-3 pt-4 sm:px-6">
 
   <!-- Top bar -->
   <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -194,12 +194,13 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" id="expandChartBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">⤢ Tall</button>
         <button type="button" id="playBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">⏸ Pause</button>
         <button type="button" id="resetBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-700">Reset Demo</button>
       </div>
     </div>
 
-    <div id="chartWrap" class="relative h-72 w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-80">
+    <div id="chartWrap" class="relative h-[420px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-[520px] lg:h-[580px]">
       <canvas id="canvas" class="block h-full w-full cursor-crosshair"></canvas>
       <div id="hoverTip" class="pointer-events-none absolute top-2 left-2 hidden rounded-lg border border-slate-700/80 bg-slate-950/90 px-2.5 py-1.5 text-[11px] tabular-nums text-slate-200 shadow-lg backdrop-blur"></div>
     </div>
@@ -252,76 +253,6 @@
         </thead>
         <tbody id="ocBody" class="divide-y divide-slate-800/60"></tbody>
       </table>
-    </div>
-  </section>
-
-  <!-- Capital Protection, Max Daily Loss & Multi-Position Paper Trading -->
-  <section class="glass-card mb-3 rounded-2xl p-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h2 class="text-sm font-semibold text-white">🛡 Capital Protection &amp; Paper Trading (Multi-Position)</h2>
-        <p id="dailyLockMsg" class="text-[11px] text-slate-400">₹10,000 capital, Max Daily Loss Guard, T1 50% Partial Exit &amp; Trade Journal.</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="autoPaperBtn" class="rounded-lg border border-emerald-500/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200">Auto-Paper: ON</button>
-        <button type="button" id="resetPaperBtn" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700">Reset Paper</button>
-      </div>
-    </div>
-
-    <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-      <div class="stat">
-        <label for="capitalInput" class="block text-[11px] text-slate-400">Capital (₹)</label>
-        <input id="capitalInput" type="number" min="1000" step="500" value="10000" class="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-bold text-white tabular-nums" />
-      </div>
-      <div class="stat">
-        <label for="riskPctInput" class="block text-[11px] text-slate-400">Risk / Trade (%)</label>
-        <input id="riskPctInput" type="number" min="0.5" max="10" step="0.5" value="2" class="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-bold text-amber-300 tabular-nums" />
-      </div>
-      <div class="stat">
-        <label for="maxDailyLossInput" class="block text-[11px] text-slate-400">Max Daily Loss (₹)</label>
-        <input id="maxDailyLossInput" type="number" min="100" step="100" value="500" class="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-bold text-rose-300 tabular-nums" />
-      </div>
-      <div class="stat">
-        <div class="text-[11px] text-slate-400">Max Risk • Rec. Qty</div>
-        <div id="sizingTxt" class="mt-1 text-xs font-bold text-white tabular-nums">₹200 • 10 qty</div>
-      </div>
-      <div class="stat">
-        <div class="text-[11px] text-slate-400">Paper Equity • Net P&amp;L</div>
-        <div id="paperEquityTxt" class="mt-1 text-xs font-bold text-emerald-400 tabular-nums">₹10,000 (+₹0)</div>
-      </div>
-    </div>
-
-    <!-- Open Positions List + Manual Entry -->
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-      <span class="text-xs font-semibold text-slate-300">Open Paper Positions (<span id="openPosCount">0</span>/3)</span>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" id="paperBuyBtn" class="rounded-md bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500">▲ Paper BUY</button>
-        <button type="button" id="paperSellBtn" class="rounded-md bg-rose-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-rose-500">▼ Paper SELL</button>
-      </div>
-    </div>
-    <div id="openPositionsList" class="mt-2 space-y-2 text-xs"></div>
-
-    <!-- Closed Paper Trade Journal -->
-    <div class="mt-3 border-t border-slate-800 pt-3">
-      <div class="mb-2 flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-300">Paper Trade Journal (Closed Trades)</span>
-        <span id="journalSummaryTxt" class="text-[11px] text-slate-400">0 closed</span>
-      </div>
-      <div class="max-h-40 overflow-auto">
-        <table class="w-full min-w-[500px] text-left text-[11px]">
-          <thead>
-            <tr class="border-b border-slate-800 text-slate-400">
-              <th class="pb-1.5 pr-2">Index / Side</th>
-              <th class="pb-1.5 pr-2">Qty</th>
-              <th class="pb-1.5 pr-2">Entry → Exit</th>
-              <th class="pb-1.5 pr-2">Reason</th>
-              <th class="pb-1.5 pr-2">P&amp;L (₹)</th>
-              <th class="pb-1.5 text-right">Time</th>
-            </tr>
-          </thead>
-          <tbody id="journalBody" class="divide-y divide-slate-800/60 tabular-nums"></tbody>
-        </table>
-      </div>
     </div>
   </section>
 
@@ -471,7 +402,6 @@
       NIFTY: { c1: [], lastFetch: 0, histLoaded: false, regime: 1, regimeLeft: 40 },
       SENSEX: { c1: [], lastFetch: 0, histLoaded: false, regime: -1, regimeLeft: 35 }
     },
-    paper: { capital: 10000, riskPct: 2, maxDailyLoss: 500, realizedPnl: 0, openPositions: [], journal: [] },
     alertLog: [],
     oc: { rows: [], lastFetch: 0, isLive: false, expiry: '' },
     upToken: '', customKey: '', proxyUrl: '', proxySecret: '', geminiKey: '', tgToken: '', tgChat: '', tgAuto: false,
@@ -491,10 +421,6 @@
     lastSigTxt: $('lastSigTxt'), lastSigTime: $('lastSigTime'), sendTgBtn: $('sendTgBtn'),
     chartWrap: $('chartWrap'), canvas: $('canvas'), hoverTip: $('hoverTip'),
     playBtn: $('playBtn'), resetBtn: $('resetBtn'), brickSizeInput: $('brickSizeInput'),
-    dailyLockMsg: $('dailyLockMsg'), capitalInput: $('capitalInput'), riskPctInput: $('riskPctInput'), maxDailyLossInput: $('maxDailyLossInput'),
-    sizingTxt: $('sizingTxt'), paperEquityTxt: $('paperEquityTxt'), openPosCount: $('openPosCount'),
-    openPositionsList: $('openPositionsList'), journalSummaryTxt: $('journalSummaryTxt'), journalBody: $('journalBody'),
-    autoPaperBtn: $('autoPaperBtn'),
     aiModeTxt: $('aiModeTxt'), aiBox: $('aiBox'), geminiKey: $('geminiKey'), alertLogBox: $('alertLogBox'),
     tgStatusTxt: $('tgStatusTxt'), tgAutoBtn: $('tgAutoBtn'), tgToken: $('tgToken'), tgChat: $('tgChat'),
     upToken: $('upToken'), customKeyInput: $('customKeyInput'), proxyUrl: $('proxyUrl'), proxySecret: $('proxySecret'), rememberChk: $('rememberChk'),
@@ -600,26 +526,37 @@
     checkAlerts(true);
   }
 
+  let demoSubTick = 0;
   function demoTick() {
+    demoSubTick++;
+    const newBar = demoSubTick % 5 === 0;
     for (const k of Object.keys(META)) {
       const st = state.data[k];
       const arr = st.c1;
       const last = arr[arr.length - 1];
-      st.regimeLeft--;
-      if (st.regimeLeft <= 0) {
-        st.regime = Math.random() < 0.3 ? 0 : (Math.random() < 0.5 ? 1 : -1);
-        st.regimeLeft = 25 + Math.floor(Math.random() * 45);
-      }
       const v = META[k].demoVol;
-      const o = last.c;
-      const c = +(o + st.regime * v * 0.14 + (Math.random() - 0.5) * v * 0.8).toFixed(2);
-      arr.push({
-        t: last.t + 60000, o, c,
-        h: +(Math.max(o, c) + Math.random() * v * 0.3).toFixed(2),
-        l: +(Math.min(o, c) - Math.random() * v * 0.3).toFixed(2),
-        v: 600 + Math.floor(Math.random() * 1500)
-      });
-      if (arr.length > MAX_1M) arr.shift();
+      if (newBar) {
+        st.regimeLeft--;
+        if (st.regimeLeft <= 0) {
+          st.regime = Math.random() < 0.3 ? 0 : (Math.random() < 0.5 ? 1 : -1);
+          st.regimeLeft = 25 + Math.floor(Math.random() * 45);
+        }
+        const o = last.c;
+        const c = +(o + st.regime * v * 0.14 + (Math.random() - 0.5) * v * 0.55).toFixed(2);
+        arr.push({
+          t: last.t + 60000, o, c,
+          h: +(Math.max(o, c) + Math.random() * v * 0.25).toFixed(2),
+          l: +(Math.min(o, c) - Math.random() * v * 0.25).toFixed(2),
+          v: 500 + Math.floor(Math.random() * 1200)
+        });
+        if (arr.length > MAX_1M) arr.shift();
+      } else {
+        const nextC = +(last.c + st.regime * v * 0.04 + (Math.random() - 0.5) * v * 0.35).toFixed(2);
+        last.c = nextC;
+        last.h = Math.max(last.h, nextC);
+        last.l = Math.min(last.l, nextC);
+        last.v = (last.v || 500) + Math.floor(Math.random() * 180);
+      }
     }
   }
 
@@ -986,116 +923,6 @@
     };
   }
 
-  /* ---------- Capital Protection, Max Daily Loss & Multi-Position Paper Trading ---------- */
-  function isDailyLossLocked() {
-    const maxLoss = Math.max(Number(el.maxDailyLossInput.value) || 500, 100);
-    state.paper.maxDailyLoss = maxLoss;
-    return state.paper.realizedPnl <= -maxLoss;
-  }
-
-  function calcPositionQty(entry, sl) {
-    const cap = Math.max(Number(el.capitalInput.value) || 10000, 1000);
-    const rPct = Math.max(Number(el.riskPctInput.value) || 2, 0.5);
-    state.paper.capital = cap; state.paper.riskPct = rPct;
-    const maxRisk = (cap * rPct) / 100;
-    const slDist = Math.max(Math.abs(entry - sl), 1);
-    const qty = Math.max(1, Math.floor(maxRisk / slDist));
-    return { maxRisk, qty };
-  }
-
-  function openPaperTrade(sig) {
-    if (isDailyLossLocked()) {
-      toast('Max Daily Loss limit hit! Naye auto-trades locked hain.', true);
-      return;
-    }
-    if (state.paper.openPositions.length >= 3) return;
-    const { qty } = calcPositionQty(sig.entry, sig.sl);
-    state.paper.openPositions.push({
-      id: Date.now() + Math.random(),
-      index: state.index,
-      type: sig.type,
-      entry: sig.entry,
-      sl: sig.sl,
-      t1: sig.t1,
-      t2: sig.t2,
-      qty,
-      initQty: qty,
-      trailed: false,
-      time: istTime(sig.t)
-    });
-  }
-
-  function recordJournal(pos, qtyExited, exitPrice, reason) {
-    const dir = pos.type === 'BUY' ? 1 : -1;
-    const pnl = +((exitPrice - pos.entry) * dir * qtyExited).toFixed(2);
-    state.paper.realizedPnl = +(state.paper.realizedPnl + pnl).toFixed(2);
-    state.paper.journal.unshift({
-      index: pos.index, type: pos.type, qty: qtyExited,
-      entry: pos.entry, exit: exitPrice, reason, pnl, time: istTime(Date.now())
-    });
-    if (state.paper.journal.length > 50) state.paper.journal.pop();
-
-    const sign = pnl >= 0 ? '+' : '';
-    const msg = '🚪 ' + reason + ': ' + META[pos.index].title + ' ' + pos.type +
-      ' (' + qtyExited + ' qty)\nEntry: ' + fmt(pos.entry) + ' → Exit: ' + fmt(exitPrice) +
-      '\nP&L: ' + sign + '₹' + fmt(pnl);
-    beep('EXIT');
-    logAlert('EXIT', META[pos.index].title + ' ' + reason + ' ' + sign + '₹' + fmt(pnl));
-    toast(reason + ': ' + sign + '₹' + fmt(pnl), pnl < 0);
-    if (state.tgAuto) sendTelegram(msg, true);
-  }
-
-  function updateAllPaperPositions() {
-    for (let i = state.paper.openPositions.length - 1; i >= 0; i--) {
-      const pos = state.paper.openPositions[i];
-      const arr = state.data[pos.index].c1;
-      if (!arr.length) continue;
-      const c = arr[arr.length - 1];
-
-      if (pos.type === 'BUY') {
-        if (c.l <= pos.sl) {
-          recordJournal(pos, pos.qty, pos.sl, pos.trailed ? 'Trailing BE' : 'SL Hit');
-          state.paper.openPositions.splice(i, 1);
-          continue;
-        }
-        if (c.h >= pos.t2) {
-          recordJournal(pos, pos.qty, pos.t2, 'T2 Full Exit');
-          state.paper.openPositions.splice(i, 1);
-          continue;
-        }
-        if (!pos.trailed && c.h >= pos.t1) {
-          const half = Math.floor(pos.qty / 2);
-          if (half >= 1 && pos.qty > 1) {
-            pos.qty -= half;
-            recordJournal(pos, half, pos.t1, 'T1 Partial (50%)');
-          }
-          if (state.trail) pos.sl = pos.entry;
-          pos.trailed = true;
-        }
-      } else {
-        if (c.h >= pos.sl) {
-          recordJournal(pos, pos.qty, pos.sl, pos.trailed ? 'Trailing BE' : 'SL Hit');
-          state.paper.openPositions.splice(i, 1);
-          continue;
-        }
-        if (c.l <= pos.t2) {
-          recordJournal(pos, pos.qty, pos.t2, 'T2 Full Exit');
-          state.paper.openPositions.splice(i, 1);
-          continue;
-        }
-        if (!pos.trailed && c.l <= pos.t1) {
-          const half = Math.floor(pos.qty / 2);
-          if (half >= 1 && pos.qty > 1) {
-            pos.qty -= half;
-            recordJournal(pos, half, pos.t1, 'T1 Partial (50%)');
-          }
-          if (state.trail) pos.sl = pos.entry;
-          pos.trailed = true;
-        }
-      }
-    }
-  }
-
   function checkAlerts(silent) {
     const { cs, sigs } = snapshot();
     for (const s of sigs) {
@@ -1105,18 +932,15 @@
       const totalBars = state.chartType === 'RENKO' ? snapshot().renko.bricks.length : cs.length;
       if (!silent && s.i >= totalBars - 2) {
         announce(s);
-        if (state.autoPaper) openPaperTrade(s);
       }
     }
   }
 
   function announce(s) {
     const meta = META[state.index];
-    const { qty, maxRisk } = calcPositionQty(s.entry, s.sl);
     const txt = meta.title + ' (' + state.tf + 'm) ' + (s.type === 'BUY' ? '▲ BUY' : '▼ SELL') +
       '\nEntry: ' + fmt(s.entry) + ' | SL: ' + fmt(s.sl) +
-      '\nT1: ' + fmt(s.t1) + ' | T2: ' + fmt(s.t2) +
-      '\nQty: ' + qty + ' (Risk ₹' + Math.round(maxRisk) + ')';
+      '\nT1: ' + fmt(s.t1) + ' | T2: ' + fmt(s.t2);
     beep(s.type);
     logAlert(s.type, meta.title + ' ' + s.type + ' @ ' + fmt(s.entry) + ' (T1 ' + fmt(s.t1, 0) + ')');
     toast(meta.title + ' ' + s.type + ' @ ' + fmt(s.entry), false);
@@ -1184,7 +1008,6 @@
       if (ltp !== null && store.c1.length) {
         const last = store.c1[store.c1.length - 1];
         last.c = ltp; last.h = Math.max(last.h, ltp); last.l = Math.min(last.l, ltp);
-        updateAllPaperPositions();
       }
       if (manual) toast('Connected: ' + instKey, false);
       renderAll();
@@ -1260,13 +1083,17 @@
       (sig ? ', Latest=' + sig.type + ' @ ' + sig.entry : '') + '.';
     el.aiBox.textContent = 'Gemini AI se analysis le rahe hain...';
     try {
-      const endpoint = useWorker
-        ? (state.proxyUrl.replace(/\/$/, '') + '/gemini')
-        : 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
       const headers = { 'Content-Type': 'application/json' };
       if (useWorker) headers['X-Proxy-Key'] = state.proxySecret;
       else headers['x-goog-api-key'] = state.geminiKey;
-      const res = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+      const payload = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] });
+      let res = await fetch(
+        useWorker ? (state.proxyUrl.replace(/\/$/, '') + '/gemini') : 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        { method: 'POST', headers, body: payload }
+      );
+      if (!useWorker && res.status === 404) {
+        res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', { method: 'POST', headers, body: payload });
+      }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       const text = data.candidates && data.candidates[0].content.parts[0].text;
@@ -1351,67 +1178,6 @@
     }
   }
 
-  function renderPaperPanel() {
-    const { cs } = snapshot();
-    if (!cs.length) return;
-    const last = cs[cs.length - 1];
-    const atr = atrArr(cs).pop() || 10;
-    const meta = META[state.index];
-    const { maxRisk, qty } = calcPositionQty(last.c, last.c - atr * meta.slMult);
-    el.sizingTxt.textContent = '₹' + Math.round(maxRisk) + ' • ' + qty + ' qty';
-
-    const locked = isDailyLossLocked();
-    el.dailyLockMsg.textContent = locked
-      ? '🔒 MAX DAILY LOSS REACHED (-₹' + state.paper.maxDailyLoss + ') — Auto-Paper Locked!'
-      : '₹' + fmt(state.paper.capital, 0) + ' capital, Max Daily Loss Guard, T1 50% Partial Exit & Trade Journal.';
-    el.dailyLockMsg.className = 'text-[11px] ' + (locked ? 'font-bold text-rose-400' : 'text-slate-400');
-
-    let unrealized = 0;
-    el.openPosCount.textContent = state.paper.openPositions.length;
-    if (!state.paper.openPositions.length) {
-      el.openPositionsList.innerHTML = '<div class="stat text-slate-500">Koi open paper position nahi hai.</div>';
-    } else {
-      el.openPositionsList.innerHTML = state.paper.openPositions.map((pos) => {
-        const arr = state.data[pos.index].c1;
-        const curPrice = arr.length ? arr[arr.length - 1].c : pos.entry;
-        const dir = pos.type === 'BUY' ? 1 : -1;
-        const mtm = +((curPrice - pos.entry) * dir * pos.qty).toFixed(2);
-        unrealized += mtm;
-        const mSign = mtm >= 0 ? '+' : '';
-        return '<div class="stat flex flex-wrap items-center justify-between gap-2">' +
-          '<div><strong class="' + (pos.type === 'BUY' ? 'text-emerald-400' : 'text-rose-400') + '">' +
-          META[pos.index].title + ' ' + pos.type + '</strong> ' + pos.qty + ' qty @ ' + fmt(pos.entry) +
-          ' | SL ' + fmt(pos.sl) + (pos.trailed ? ' (BE)' : '') + ' | T1 ' + fmt(pos.t1) + ' | T2 ' + fmt(pos.t2) +
-          ' | MTM: <strong class="' + (mtm >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + mSign + '₹' + fmt(mtm) + '</strong></div>' +
-          '<button type="button" data-exit-id="' + pos.id + '" class="exit-pos-btn rounded border border-amber-500/40 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/30">🚪 EXIT</button>' +
-          '</div>';
-      }).join('');
-    }
-
-    const totalPnl = +(state.paper.realizedPnl + unrealized).toFixed(2);
-    const equity = +(state.paper.capital + totalPnl).toFixed(2);
-    const pSign = totalPnl >= 0 ? '+' : '';
-    el.paperEquityTxt.textContent = '₹' + fmt(equity, 0) + ' (' + pSign + '₹' + fmt(totalPnl, 0) + ')';
-    el.paperEquityTxt.className = 'mt-1 text-xs font-bold tabular-nums ' + (totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
-
-    el.journalSummaryTxt.textContent = state.paper.journal.length + ' entries';
-    if (!state.paper.journal.length) {
-      el.journalBody.innerHTML = '<tr><td colspan="6" class="py-3 text-center text-slate-500">Abhi koi closed trade nahi.</td></tr>';
-    } else {
-      el.journalBody.innerHTML = state.paper.journal.slice(0, 20).map((j) => {
-        const s = j.pnl >= 0 ? '+' : '';
-        return '<tr>' +
-          '<td class="py-1.5 pr-2 font-semibold ' + (j.type === 'BUY' ? 'text-emerald-400' : 'text-rose-400') + '">' + META[j.index].title + ' ' + j.type + '</td>' +
-          '<td class="py-1.5 pr-2">' + j.qty + '</td>' +
-          '<td class="py-1.5 pr-2">' + fmt(j.entry, 1) + ' → ' + fmt(j.exit, 1) + '</td>' +
-          '<td class="py-1.5 pr-2 text-slate-300">' + j.reason + '</td>' +
-          '<td class="py-1.5 pr-2 font-bold ' + (j.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + s + '₹' + fmt(j.pnl) + '</td>' +
-          '<td class="py-1.5 text-right text-slate-400">' + j.time + '</td>' +
-          '</tr>';
-      }).join('');
-    }
-  }
-
   function renderAlertLog() {
     if (!state.alertLog.length) {
       el.alertLogBox.innerHTML = '<div class="text-slate-500">Koi alert log abhi nahi hai.</div>';
@@ -1423,6 +1189,21 @@
         '<span><strong class="' + cls + '">' + a.type + '</strong> ' + a.msg + '</span>' +
         '<span class="shrink-0 text-slate-500">' + a.time + '</span></div>';
     }).join('');
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
   }
 
   function renderChart() {
@@ -1560,14 +1341,15 @@
 
       const s = sigMap.get(i);
       if (state.zones.signals && s) {
-        const sell = s.type === 'SELL', bH = 15, bWd = 42;
+        const sell = s.type === 'SELL', bH = 16, bWd = 74;
+        const label = (sell ? '▼ SELL ' : '▲ BUY ') + istTime(s.t);
         const bx = Math.min(Math.max(cx - bWd / 2, pL + 2), W - pR - bWd - 2);
         const by = sell ? Math.max(yH - bH - 5, 4) : Math.min(yL + 5, H - pB - bH - 2);
         ctx.fillStyle = sell ? '#e11d48' : '#059669';
-        ctx.beginPath(); ctx.roundRect(bx, by, bWd, bH, 4); ctx.fill();
+        drawRoundRect(ctx, bx, by, bWd, bH, 4); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.font = 'bold 9px Inter, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(sell ? '▼ SELL' : '▲ BUY', bx + bWd / 2, by + bH / 2 + 0.5);
+        ctx.fillText(label, bx + bWd / 2, by + bH / 2 + 0.5);
       }
     });
 
@@ -1600,7 +1382,7 @@
     ctx.save(); ctx.setLineDash([2, 3]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pL, ly); ctx.lineTo(W - pR, ly); ctx.stroke(); ctx.restore();
     const tY = Math.min(Math.max(ly - 10, 4), H - pB - 20);
-    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(W - pR + 4, tY, 56, 20, 4); ctx.fill();
+    ctx.fillStyle = '#f59e0b'; drawRoundRect(ctx, W - pR + 4, tY, 56, 20, 4); ctx.fill();
     ctx.fillStyle = '#090d16'; ctx.font = 'bold 11px Inter, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(Math.round(last.c).toString(), W - pR + 32, tY + 10.5);
@@ -1608,8 +1390,9 @@
 
   function renderTable() {
     const meta = META[state.index];
-    const { cs, sigs } = snapshot();
-    const splitIdx = Math.floor(cs.length * 0.7);
+    const { cs, sigs, renko } = snapshot();
+    const seriesLen = (state.chartType === 'RENKO' && renko.bricks.length) ? renko.bricks.length : cs.length;
+    const splitIdx = Math.floor(seriesLen * 0.7);
     const isSigs = sigs.filter((s) => s.i < splitIdx);
     const oosSigs = sigs.filter((s) => s.i >= splitIdx);
 
@@ -1679,8 +1462,8 @@
       const ceLtp = +(intrinsicCe + timeVal).toFixed(2);
       const peLtp = +(intrinsicPe + timeVal).toFixed(2);
       const ivBase = 13.5 + Math.abs(k) * 0.45 + Math.sin(Date.now() / 15000 + k) * 0.3;
-      const ceOi = Math.round((k >= 0 ? 45 + (5 - Math.abs(k - 2)) * 18 : 18 + Math.max(0, 3 + k) * 5) * (0.95 + Math.random() * 0.1));
-      const peOi = Math.round((k <= 0 ? 48 + (5 - Math.abs(k + 2)) * 18 : 16 + Math.max(0, 3 - k) * 5) * (0.95 + Math.random() * 0.1));
+      const ceOi = Math.round((k >= 0 ? 45 + (5 - Math.abs(k - 2)) * 18 : 18 + Math.max(0, 3 + k) * 5));
+      const peOi = Math.round((k <= 0 ? 48 + (5 - Math.abs(k + 2)) * 18 : 16 + Math.max(0, 3 - k) * 5));
       rows.push({
         strike, isAtm: k === 0,
         ceLtp, ceIv: +ivBase.toFixed(1), ceOi,
@@ -1801,7 +1584,6 @@
   function renderAll() {
     renderMarket();
     renderHeader();
-    renderPaperPanel();
     renderOptionChain();
     renderAlertLog();
     renderChart();
@@ -1819,7 +1601,6 @@
         else renderAll();
       } else {
         demoTick();
-        updateAllPaperPositions();
         checkAlerts(false);
         renderAll();
       }
@@ -1919,59 +1700,18 @@
     renderAll();
   });
 
-  el.autoPaperBtn.addEventListener('click', () => {
-    state.autoPaper = !state.autoPaper;
-    el.autoPaperBtn.textContent = state.autoPaper ? 'Auto-Paper: ON' : 'Auto-Paper: OFF';
-    el.autoPaperBtn.className = state.autoPaper
-      ? 'rounded-lg border border-emerald-500/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200'
-      : 'rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300';
-  });
-
-  $('resetPaperBtn').addEventListener('click', () => {
-    state.paper.realizedPnl = 0; state.paper.openPositions = []; state.paper.journal = [];
-    renderPaperPanel(); toast('Paper trading account reset.', false);
-  });
-
-  function manualPaper(type) {
-    if (state.paper.openPositions.length >= 3) { toast('Max 3 open paper positions allow hain.', true); return; }
-    const { cs } = snapshot();
-    if (!cs.length) return;
-    const last = cs[cs.length - 1];
-    const atr = atrArr(cs).pop() || 10;
-    const meta = META[state.index];
-    const dir = type === 'BUY' ? 1 : -1;
-    openPaperTrade({
-      type, t: last.t, entry: last.c,
-      sl: +(last.c - dir * atr * meta.slMult).toFixed(2),
-      t1: +(last.c + dir * atr * meta.t1Mult).toFixed(2),
-      t2: +(last.c + dir * atr * meta.t2Mult).toFixed(2)
-    });
-    renderPaperPanel();
-    toast('Paper ' + type + ' opened @ ' + fmt(last.c), false);
-  }
-  $('paperBuyBtn').addEventListener('click', () => manualPaper('BUY'));
-  $('paperSellBtn').addEventListener('click', () => manualPaper('SELL'));
-
-  el.openPositionsList.addEventListener('click', (e) => {
-    const btn = e.target.closest('.exit-pos-btn');
-    if (!btn) return;
-    const id = Number(btn.getAttribute('data-exit-id'));
-    const idx = state.paper.openPositions.findIndex((p) => p.id === id);
-    if (idx === -1) return;
-    const pos = state.paper.openPositions[idx];
-    const arr = state.data[pos.index].c1;
-    const curPrice = arr.length ? arr[arr.length - 1].c : pos.entry;
-    recordJournal(pos, pos.qty, curPrice, 'Manual Exit');
-    state.paper.openPositions.splice(idx, 1);
-    renderPaperPanel();
-    renderAlertLog();
-  });
-
-  el.capitalInput.addEventListener('input', renderPaperPanel);
-  el.riskPctInput.addEventListener('input', renderPaperPanel);
-  el.maxDailyLossInput.addEventListener('input', renderPaperPanel);
 
   $('clearLogBtn').addEventListener('click', () => { state.alertLog = []; renderAlertLog(); });
+
+  let chartTall = false;
+  $('expandChartBtn').addEventListener('click', () => {
+    chartTall = !chartTall;
+    el.chartWrap.className = chartTall
+      ? 'relative h-[560px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-[680px]'
+      : 'relative h-[420px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-[520px] lg:h-[580px]';
+    $('expandChartBtn').textContent = chartTall ? '⤡ Normal' : '⤢ Tall';
+    renderChart();
+  });
 
   el.playBtn.addEventListener('click', () => {
     state.playing = !state.playing;
@@ -2101,6 +1841,7 @@
 </script>
 </body>
 </html>
+
 
 
 
