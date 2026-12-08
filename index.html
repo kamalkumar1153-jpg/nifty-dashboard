@@ -891,7 +891,8 @@
   function buildRenko(cs, customSize, meta) {
     if (cs.length < 5) return { bricks: [], brickSize: 10 };
     const atr = atrArr(cs, 14);
-    const autoSize = Math.max(meta.strikeStep === 100 ? 25 : 8, +(atr[atr.length - 1] * 0.85).toFixed(1));
+    const minB = meta.strikeStep === 100 ? 30 : 10, maxB = meta.strikeStep === 100 ? 60 : 18;
+    const autoSize = Math.min(maxB, Math.max(minB, +(atr[atr.length - 1] * 0.42).toFixed(1)));
     const brickSize = customSize > 0 ? customSize : autoSize;
 
     const bricks = [];
@@ -952,9 +953,14 @@
     const atr = atrArr(cs, 14);
     const adxReq = state.strict ? Math.max(16, state.adxMin) : state.adxMin;
     const out = [];
+    let lastSigDay = null, lastSigDir = 0;
     for (let i = 1; i < bricks.length; i++) {
       const prev = bricks[i - 1], cur = bricks[i];
-      if (cur.dir === prev.dir) continue;
+      const curDay = dayKey(cur.t);
+      const isReversal = cur.dir !== prev.dir;
+      const isDayContinuation = (curDay !== lastSigDay) && (i >= 2 && cur.dir === prev.dir && bricks[i - 2].dir === cur.dir);
+      if (!isReversal && !isDayContinuation) continue;
+      if (curDay === lastSigDay && cur.dir === lastSigDir) continue;
 
       const cIdx = Math.min(cs.length - 1, Math.max(0, cur.cIdx || 0));
       const curAtr = atr[cIdx] || brickSize;
@@ -966,6 +972,9 @@
       const d5 = dirAtTime(m5, cur.t);
       const mtfOk = !state.mtf || (cur.dir === 1 ? (d5 === 1 && d15 === 1) : (d5 === -1 && d15 === -1));
       if (!mtfOk) continue;
+
+      lastSigDay = curDay;
+      lastSigDir = cur.dir;
 
       const type = cur.dir === 1 ? 'BUY' : 'SELL';
       const dir = cur.dir;
@@ -2069,6 +2078,7 @@
 </script>
 </body>
 </html>
+
 
 
 
