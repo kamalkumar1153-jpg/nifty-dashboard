@@ -957,10 +957,13 @@
     for (let i = 1; i < bricks.length; i++) {
       const prev = bricks[i - 1], cur = bricks[i];
       const curDay = dayKey(cur.t);
+      // Reset leg tracking on a new trading day so fresh day-open trends can trigger
+      if (curDay !== lastSigDay) lastSigDir = 0;
+      // Only fire when we haven't already signaled this direction in the current leg
+      if (cur.dir === lastSigDir) continue;
+      // Require at least 2 bricks in the same direction OR a reversal brick
       const isReversal = cur.dir !== prev.dir;
-      const isDayContinuation = (curDay !== lastSigDay) && (i >= 2 && cur.dir === prev.dir && bricks[i - 2].dir === cur.dir);
-      if (!isReversal && !isDayContinuation) continue;
-      if (curDay === lastSigDay && cur.dir === lastSigDir) continue;
+      if (!isReversal && cur.dir !== prev.dir) continue;
 
       const cIdx = Math.min(cs.length - 1, Math.max(0, cur.cIdx || 0));
       const curAtr = atr[cIdx] || brickSize;
@@ -2078,6 +2081,7 @@
 </script>
 </body>
 </html>
+
 
 
 
