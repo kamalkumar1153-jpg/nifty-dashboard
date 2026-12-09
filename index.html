@@ -568,7 +568,7 @@
       const nowMs = Date.now();
       let mins = 375;
       if (isLastDay && marketOpenNow()) {
-        mins = Math.max(45, Math.min(375, Math.floor((nowMs - startMs) / 60000)));
+        mins = Math.max(5, Math.min(375, Math.floor((nowMs - startMs) / 60000)));
       }
       if (dIdx > 0) p = +(p + (Math.random() - 0.48) * vol * 3.5).toFixed(2);
       for (let i = 0; i < mins; i++) {
@@ -1028,9 +1028,11 @@
     if (!series.length) return { isRenko, series, off: 0, view: [] };
 
     if (state.todayOnly) {
-      const todayK = dayKey(series[series.length - 1].t);
-      let firstTodayIdx = series.findIndex((b) => dayKey(b.t) === todayK);
-      if (firstTodayIdx < 0) firstTodayIdx = Math.max(0, series.length - DISPLAY_BARS);
+      const todayK = marketOpenNow() ? dayKey(Date.now()) : dayKey(series[series.length - 1].t);
+      const firstTodayIdx = series.findIndex((b) => dayKey(b.t) === todayK);
+      if (firstTodayIdx < 0) {
+        return { isRenko, series, off: series.length, view: [], todayK };
+      }
       const off = Math.max(firstTodayIdx, series.length - DISPLAY_BARS);
       return { isRenko, series, off, view: series.slice(off), todayK };
     }
@@ -1393,7 +1395,14 @@
     const { cs, vw, st, sigs, renko, renkoVw } = snapshot();
     if (!cs.length) return;
     const { isRenko, series, off, view } = getDisplayWindow();
-    if (!view.length) return;
+    if (!view.length) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Aaj ka naya chart (09:15 IST+) ban raha hai — pehli candle/brick ka intezar...', W / 2, H / 2);
+      return;
+    }
 
     const activeVw = (isRenko ? renkoVw : vw).slice(off, off + view.length);
     const stView = st.slice(off, off + view.length);
@@ -2081,6 +2090,7 @@
 </script>
 </body>
 </html>
+
 
 
 
