@@ -850,15 +850,21 @@
     const r = rsiArr(closes), a = atrArr(cs);
     const adxReq = state.strict ? Math.max(16, state.adxMin) : state.adxMin;
     const out = [];
-    let lastIdx = -99;
+    let lastIdx = -99, lastSigDay = null, lastSigDir = 0;
     for (let i = 10; i < cs.length; i++) {
-      if (i - lastIdx < 5) continue;
+      const curDay = dayKey(cs[i].t);
+      if (curDay !== lastSigDay) lastSigDir = 0;
+
+      const cd = f[i] - s[i];
+      if ((cd > 0 && lastSigDir === -1) || (cd < 0 && lastSigDir === 1)) {
+        lastSigDir = 0;
+      }
+
+      if (i - lastIdx < 3) continue;
       if (isConsolidatingAt(cs, a, i)) continue;
       if (adx[i] < adxReq) continue;
 
-      const pd = f[i - 1] - s[i - 1], cd = f[i] - s[i];
       const c = cs[i].c;
-
       const d1 = dirAtTime(m1, cs[i].t);
       const d5 = dirAtTime(m5, cs[i].t);
       const d15 = dirAtTime(m15, cs[i].t);
@@ -868,8 +874,8 @@
       const mtfBuy = !state.mtf || (d1 === 1 && d5 === 1 && d15 === 1);
       const mtfSell = !state.mtf || (d1 === -1 && d5 === -1 && d15 === -1);
 
-      const buy = pd <= 0 && cd > 0 && strictBuy && mtfBuy && passesVwapBand(c, vw[i], a[i], 1);
-      const sell = pd >= 0 && cd < 0 && strictSell && mtfSell && passesVwapBand(c, vw[i], a[i], -1);
+      const buy = cd > 0 && lastSigDir !== 1 && strictBuy && mtfBuy && passesVwapBand(c, vw[i], a[i], 1);
+      const sell = cd < 0 && lastSigDir !== -1 && strictSell && mtfSell && passesVwapBand(c, vw[i], a[i], -1);
       if (!buy && !sell) continue;
 
       const type = buy ? 'BUY' : 'SELL';
@@ -884,6 +890,8 @@
       sig.status = evalStatus(sig, cs.slice(i + 1));
       out.push(sig);
       lastIdx = i;
+      lastSigDay = curDay;
+      lastSigDir = dir;
     }
     return out.reverse();
   }
@@ -2090,6 +2098,7 @@
 </script>
 </body>
 </html>
+
 
 
 
