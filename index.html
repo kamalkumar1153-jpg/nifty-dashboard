@@ -172,7 +172,7 @@
         <span class="text-[11px] font-semibold text-amber-300">🛡 Range Filter:</span>
         <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300">
           <span>ADX Min:</span>
-          <input id="adxMinInput" type="number" min="10" max="50" step="1" value="20" class="w-12 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-center font-semibold text-amber-300 tabular-nums focus:outline-none" />
+          <input id="adxMinInput" type="number" min="10" max="50" step="1" value="15" class="w-12 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-center font-semibold text-amber-300 tabular-nums focus:outline-none" />
         </label>
         <button type="button" id="vwapBandBtn" class="rounded-md border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-semibold text-cyan-200">VWAP Band: ON</button>
         <button type="button" id="consolBtn" class="rounded-md border border-violet-500/40 bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-200">Consolidation Filter: ON</button>
@@ -447,7 +447,7 @@
   const state = {
     index: 'NIFTY', tf: 15, chartType: 'RENKO', brickSize: 0, todayOnly: true, mode: 'DEMO', playing: true,
     strict: true, mtf: true, trail: true, sound: true,
-    adxMin: 20, vwapBand: true, consolFilter: true,
+    adxMin: 15, vwapBand: true, consolFilter: true,
     strikeOffset: 0, capital: 100000, riskPct: 1, qty: 75,
     signalFilter: 'ALL',
     zones: { resistance: true, decision: true, support: true, vwap: true, st: true, ema: true, vp: true, vol: true, signals: true },
@@ -754,16 +754,19 @@
     return out;
   }
 
-  function isConsolidatingAt(cs, atrSeries, i, lookback = 8) {
+  function isConsolidatingAt(cs, atrSeries, i, lookback = 5) {
     if (!state.consolFilter || i < lookback) return false;
+    const avgAtr = Math.max(atrSeries[i] || 1, 0.5);
+    const curRange = cs[i].h - cs[i].l;
+    const curBody = Math.abs(cs[i].c - cs[i].o);
+    if (curRange >= avgAtr * 0.9 || curBody >= avgAtr * 0.6) return false;
     let hi = -Infinity, lo = Infinity;
     for (let j = i - lookback + 1; j <= i; j++) {
       if (cs[j].h > hi) hi = cs[j].h;
       if (cs[j].l < lo) lo = cs[j].l;
     }
     const range = hi - lo;
-    const avgAtr = Math.max(atrSeries[i] || 1, 0.5);
-    return range < avgAtr * lookback * 0.55;
+    return range < avgAtr * lookback * 0.35;
   }
 
   function passesVwapBand(price, vwapVal, atrVal, dir) {
@@ -848,7 +851,7 @@
     const closes = cs.map((c) => c.c);
     const f = ema(closes, 4), s = ema(closes, 9);
     const r = rsiArr(closes), a = atrArr(cs);
-    const adxReq = state.strict ? Math.max(16, state.adxMin) : state.adxMin;
+    const adxReq = state.adxMin;
     const out = [];
     let lastIdx = -99, lastSigDay = null, lastSigDir = 0;
     for (let i = 10; i < cs.length; i++) {
@@ -865,14 +868,15 @@
       if (adx[i] < adxReq) continue;
 
       const c = cs[i].c;
-      const d1 = dirAtTime(m1, cs[i].t);
-      const d5 = dirAtTime(m5, cs[i].t);
-      const d15 = dirAtTime(m15, cs[i].t);
+      const evalTs = cs[i].t + state.tf * 60000 - 1;
+      const d1 = dirAtTime(m1, evalTs);
+      const d5 = dirAtTime(m5, evalTs);
+      const d15 = dirAtTime(m15, evalTs);
 
       const strictBuy = !state.strict || (r[i] >= 50 && st[i].dir === 1);
       const strictSell = !state.strict || (r[i] <= 50 && st[i].dir === -1);
-      const mtfBuy = !state.mtf || (d1 === 1 && d5 === 1 && d15 === 1);
-      const mtfSell = !state.mtf || (d1 === -1 && d5 === -1 && d15 === -1);
+      const mtfBuy = !state.mtf || (state.tf === 1 ? (d1 === 1 && d5 === 1) : (d5 === 1 && d15 === 1));
+      const mtfSell = !state.mtf || (state.tf === 1 ? (d1 === -1 && d5 === -1) : (d5 === -1 && d15 === -1));
 
       const buy = cd > 0 && lastSigDir !== 1 && strictBuy && mtfBuy && passesVwapBand(c, vw[i], a[i], 1);
       const sell = cd < 0 && lastSigDir !== -1 && strictSell && mtfSell && passesVwapBand(c, vw[i], a[i], -1);
@@ -959,7 +963,7 @@
   function buildRenkoSignals(bricks, brickSize, cs, vw, adx, m1, m5, m15, meta) {
     if (bricks.length < 4) return [];
     const atr = atrArr(cs, 14);
-    const adxReq = state.strict ? Math.max(16, state.adxMin) : state.adxMin;
+    const adxReq = state.adxMin;
     const out = [];
     let lastSigDay = null, lastSigDir = 0;
     for (let i = 1; i < bricks.length; i++) {
@@ -1885,7 +1889,7 @@
 
   el.adxMinInput.addEventListener('input', () => {
     const v = Number(el.adxMinInput.value);
-    state.adxMin = v >= 5 && v <= 60 ? v : 20;
+    state.adxMin = v >= 5 && v <= 60 ? v : 15;
     state.seen = new Set(); checkAlerts(true); renderAll();
   });
 
@@ -2098,6 +2102,7 @@
 </script>
 </body>
 </html>
+
 
 
 
