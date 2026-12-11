@@ -1226,7 +1226,7 @@
     if (withHistory) urls.push(buildUrl('https://api.upstox.com/v2/historical-candle/' + enc + '/1minute/' + istDateStr(0) + '/' + istDateStr(-7)));
     urls.push(buildUrl('https://api.upstox.com/v2/historical-candle/intraday/' + enc + '/1minute'));
 
-    const map = new Map(store.c1.map((c) => [c.t, c]));
+    const map = withHistory ? new Map() : new Map(store.c1.map((c) => [c.t, c]));
     for (const url of urls) {
       const r = await fetch(url, { headers });
       if (r.status === 401) throw httpErr(401, 'Token expired ya invalid (401).');
@@ -1262,9 +1262,15 @@
         checkAlerts(true);
       }
 
-      if (ltp !== null && store.c1.length) {
+      if (ltp !== null) {
+        const nowMin = Math.floor(Date.now() / 60000) * 60000;
         const last = store.c1[store.c1.length - 1];
-        last.c = ltp; last.h = Math.max(last.h, ltp); last.l = Math.min(last.l, ltp);
+        if (!last || (marketOpenNow() && last.t < nowMin)) {
+          store.c1.push({ t: nowMin, o: ltp, h: ltp, l: ltp, c: ltp, v: 0 });
+          if (store.c1.length > MAX_1M) store.c1.shift();
+        } else {
+          last.c = ltp; last.h = Math.max(last.h, ltp); last.l = Math.min(last.l, ltp);
+        }
         checkAlerts(false);
       }
       if (manual) toast('Connected: ' + instKey, false);
@@ -2196,7 +2202,7 @@
     if (!state.upToken && !state.proxyUrl) { toast('Token ya Worker URL paste karein.', true); return; }
     saveVal(KEYS.upstox, state.upToken); saveVal(KEYS.custom, state.customKey);
     saveVal(KEYS.proxy, state.proxyUrl); saveVal(KEYS.secret, state.proxySecret);
-    state.mode = 'UPSTOX'; el.feedDesc.textContent = 'Live mode: ' + activeInstrumentKey();
+    state.mode = 'UPSTOX'; state.data.NIFTY.histLoaded = false; state.data.SENSEX.histLoaded = false; el.feedDesc.textContent = 'Live mode: ' + activeInstrumentKey();
     restartLoop(); fetchUpstox(true, true);
   });
 
@@ -2278,6 +2284,7 @@
 </script>
 </body>
 </html>
+
 
 
 
