@@ -1110,7 +1110,7 @@
     if (key !== memo.key) {
       const cs = aggregate(arr, state.tf);
       const vw = vwapArr(cs);
-      const st = superTrendArr(cs, 10, 3);
+      const st = superTrendArr(cs, 7, 2);
       const adx = adxArr(cs, 14);
       const atr = atrArr(cs, 14);
       const m1 = getTfDirTimeline(arr, 1);
@@ -1678,14 +1678,21 @@
     if (state.zones.decision) band(z.decision, 'rgba(245,158,11,0.14)', 'rgba(245,158,11,0.7)');
     if (state.zones.support) band(z.support, 'rgba(16,185,129,0.14)', 'rgba(16,185,129,0.65)');
 
+    const placedKeyYs = [];
     const drawKeyLine = (price, color, label) => {
       if (!price || price < mn || price > mx) return;
       const yy = y(price);
+      let ly = yy - 2;
+      for (const py of placedKeyYs) {
+        if (Math.abs(ly - py) < 11) ly = py + 11;
+      }
+      ly = Math.min(Math.max(ly, pT + 10), H - pB - 4);
+      placedKeyYs.push(ly);
       ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = color; ctx.lineWidth = 1.1;
       ctx.beginPath(); ctx.moveTo(pL, yy); ctx.lineTo(W - pR, yy); ctx.stroke();
       ctx.fillStyle = color; ctx.font = 'bold 9px Inter, sans-serif';
       ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      ctx.fillText(label + ' ' + Math.round(price), pL + 4, yy - 2);
+      ctx.fillText(label + ' ' + Math.round(price), pL + 4, ly);
       ctx.restore();
     };
     if (state.zones.levels) {
@@ -1739,7 +1746,8 @@
     ctx.font = '10px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    const tickEvery = Math.max(1, Math.floor(view.length / 5));
+    const maxTicks = Math.max(3, Math.floor(plotW / 54));
+    const tickEvery = Math.max(1, Math.ceil(view.length / maxTicks));
     for (let i = 0; i < view.length; i += tickEvery) {
       ctx.fillText(istTime(view[i].t), pL + i * slot + slot / 2, H - pB + 6);
     }
@@ -2332,6 +2340,7 @@
 </script>
 </body>
 </html>
+
 
 
 
