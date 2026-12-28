@@ -811,7 +811,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '9.7.0';
+  const APP_VERSION = '9.7.1';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -1285,9 +1285,11 @@
 
       if (forceHistory || !store.histLoaded || manual || (marketOpenNow() && Date.now() - store.lastFetch > 30000)) {
         await loadCandles(k, headers, forceHistory || !store.histLoaded);
-        fetchLiveOptionChain(false);
         state.seen = new Set();
         checkAlerts(true);
+      }
+      if (manual || !state.oc.isLive || (marketOpenNow() && Date.now() - (state.oc.lastFetch || 0) > 15000)) {
+        fetchLiveOptionChain(false);
       }
 
       if (ltp !== null) {
@@ -1478,7 +1480,10 @@
     if (sig) {
       const isCall = sig.type === 'BUY';
       const optLtp = getOptionLtp(picked, isCall);
-      const ltpStr = optLtp !== null ? ' • <span class="text-cyan-300 font-bold">LTP ₹' + fmt(optLtp, 2) + '</span>' : '';
+      const ltpSrc = state.oc && state.oc.isLive
+        ? '<span class="ml-1 rounded bg-emerald-500/20 px-1 py-0.5 text-[9px] font-bold text-emerald-300">LIVE</span>'
+        : '<span class="ml-1 rounded bg-amber-500/20 px-1 py-0.5 text-[9px] font-bold text-amber-300">DEMO</span>';
+      const ltpStr = optLtp !== null ? ' • <span class="text-cyan-300 font-bold">LTP ₹' + fmt(optLtp, 2) + '</span>' + ltpSrc : '';
       const badgeCls = isCall
         ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-300'
         : 'border-rose-500/50 bg-rose-500/20 text-rose-300';
@@ -1607,7 +1612,8 @@
       const scCls = sc >= 80 ? 'text-emerald-300' : sc >= 65 ? 'text-amber-300' : 'text-slate-300';
       const optPick = pickOptionStrike(sig.entry, sig.type);
       const optCls = optPick.isCall ? 'text-emerald-300' : 'text-rose-300';
-      const optLtpTxt = optPick.optLtp !== null ? ' <span class="text-cyan-300 font-semibold">(LTP ₹' + fmt(optPick.optLtp, 2) + ')</span>' : '';
+      const optSrcTag = state.oc && state.oc.isLive ? 'LIVE' : 'Est.';
+      const optLtpTxt = optPick.optLtp !== null ? ' <span class="text-cyan-300 font-semibold">(' + optSrcTag + ' LTP ₹' + fmt(optPick.optLtp, 2) + ')</span>' : '';
       el.lastSigTxt.innerHTML = '<span class="' + (buy ? 'text-emerald-400' : 'text-rose-400') + '">' +
         (buy ? '▲ BUY' : '▼ SELL') + '</span> <span class="' + scCls + ' text-[11px]">[' + sc + '%]</span> @ ' + fmt(sig.entry) +
         ' → <strong class="' + optCls + '">' + fmt(optPick.picked, 0) + ' ' + optPick.optType + '</strong>' + optLtpTxt +
@@ -1745,7 +1751,7 @@
       const yy = y(price);
       let ly = yy - 2;
       for (const py of placedKeyYs) {
-        if (Math.abs(ly - py) < 11) ly = py + 11;
+        if (Math.abs(ly - py) < 13) ly = py + 13;
       }
       ly = Math.min(Math.max(ly, pT + 10), H - pB - 4);
       placedKeyYs.push(ly);
@@ -2200,7 +2206,7 @@
     if (el.lotTxt) el.lotTxt.textContent = state.lots + 'L';
     setActive('.idx-btn', 'data-index', state.index, ON_IDX, OFF_IDX);
     checkAlerts(true);
-    if (state.mode === 'UPSTOX') fetchUpstox(false, false); else renderAll();
+    if (state.mode === 'UPSTOX') { fetchUpstox(false, false); fetchLiveOptionChain(false); } else renderAll();
   }
   document.querySelectorAll('.idx-btn').forEach((b) => b.addEventListener('click', () => switchIndex(b.dataset.index)));
   document.querySelectorAll('.scan-card').forEach((b) => b.addEventListener('click', () => switchIndex(b.dataset.scan)));
@@ -2496,6 +2502,7 @@
 </script>
 </body>
 </html>
+
 
 
 
