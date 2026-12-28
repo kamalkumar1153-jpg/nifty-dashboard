@@ -473,7 +473,7 @@
 
   const META = {
     NIFTY: { title: 'NIFTY 50', exchange: 'NSE Index', key: 'NSE_INDEX|Nifty 50', basePrice: 25650, demoVol: 5, strikeStep: 50, lotSize: 75, minBrick: 10, maxBrick: 18, slMult: 0.45, minSl: 8, maxSl: 15, t1Mult: 0.9, t2Mult: 1.575, rrT1: 2.0, rrT2: 3.5, expiryWeekday: 2 },
-    BANKNIFTY: { title: 'BANK NIFTY', exchange: 'NSE Index', key: 'NSE_INDEX|Nifty Bank', basePrice: 53200, demoVol: 14, strikeStep: 100, lotSize: 30, minBrick: 20, maxBrick: 40, slMult: 0.45, minSl: 20, maxSl: 40, t1Mult: 0.9, t2Mult: 1.575, rrT1: 2.0, rrT2: 3.5, expiryWeekday: 3 },
+    BANKNIFTY: { title: 'BANK NIFTY', exchange: 'NSE Index', key: 'NSE_INDEX|Nifty Bank', basePrice: 53200, demoVol: 14, strikeStep: 100, lotSize: 30, minBrick: 20, maxBrick: 40, slMult: 0.45, minSl: 20, maxSl: 40, t1Mult: 0.9, t2Mult: 1.575, rrT1: 2.0, rrT2: 3.5, expiryWeekday: 2 },
     SENSEX: { title: 'SENSEX', exchange: 'BSE Index', key: 'BSE_INDEX|SENSEX', basePrice: 84420, demoVol: 18, strikeStep: 100, lotSize: 20, minBrick: 30, maxBrick: 60, slMult: 0.45, minSl: 25, maxSl: 45, t1Mult: 0.9, t2Mult: 1.575, rrT1: 2.0, rrT2: 3.5, expiryWeekday: 4 }
   };
 
@@ -811,7 +811,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '9.7.1';
+  const APP_VERSION = '9.7.2';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -2009,14 +2009,31 @@
       return;
     }
     const instKey = META[state.index].key;
-    const expiry = el.ocExpiryInput.value || defaultExpiryDate();
+    let expiry = el.ocExpiryInput.value || defaultExpiryDate();
     el.ocExpiryInput.value = expiry;
-    const apiUrl = 'https://api.upstox.com/v2/option/chain?instrument_key=' + encodeURIComponent(instKey) + '&expiry_date=' + encodeURIComponent(expiry);
+    const fetchOcFor = async (expStr) => {
+      const u = 'https://api.upstox.com/v2/option/chain?instrument_key=' + encodeURIComponent(instKey) + '&expiry_date=' + encodeURIComponent(expStr);
+      const r = await fetch(buildUrl(u), { headers: upHeaders() });
+      if (!r.ok) throw new Error('OC HTTP ' + r.status);
+      const jj = await r.json();
+      return Array.isArray(jj.data) ? jj.data : [];
+    };
     try {
-      const res = await fetch(buildUrl(apiUrl), { headers: upHeaders() });
-      if (!res.ok) throw new Error('OC HTTP ' + res.status);
-      const j = await res.json();
-      const raw = Array.isArray(j.data) ? j.data : [];
+      let raw = await fetchOcFor(expiry);
+      if (!raw.length) {
+        const cUrl = 'https://api.upstox.com/v2/option/contract?instrument_key=' + encodeURIComponent(instKey);
+        const cRes = await fetch(buildUrl(cUrl), { headers: upHeaders() });
+        if (cRes.ok) {
+          const cj = await cRes.json();
+          const todayIso = istDateStr(0);
+          const expiries = Array.from(new Set((Array.isArray(cj.data) ? cj.data : []).map((x) => x.expiry).filter((d) => d && d >= todayIso))).sort();
+          if (expiries.length) {
+            expiry = expiries[0];
+            el.ocExpiryInput.value = expiry;
+            raw = await fetchOcFor(expiry);
+          }
+        }
+      }
       if (!raw.length) throw new Error('No OC rows for ' + expiry);
 
       const { cs } = snapshot();
@@ -2057,6 +2074,8 @@
       buildDemoOptionChain();
     }
     renderOptionChain();
+    renderHeader();
+    renderChart();
   }
 
   function renderOptionChain() {
@@ -2502,6 +2521,7 @@
 </script>
 </body>
 </html>
+
 
 
 
