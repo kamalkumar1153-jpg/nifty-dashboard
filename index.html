@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kamal Terminal" />
 <link id="pwaManifest" rel="manifest" href="" />
-<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v10.0</title>
+<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v11.0 Pro</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -98,7 +98,7 @@
       <button type="button" data-index="SENSEX" class="idx-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition">SENSEX</button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v10.0</span>
+      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v11.0 Pro</span>
       <button type="button" id="hardRefreshBtn" title="Cache-busting reload" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800">↻ App</button>
       <span id="mktBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
         <span id="mktDot" class="h-2 w-2 rounded-full bg-slate-400"></span><span id="mktText">IST check...</span>
@@ -232,18 +232,40 @@
             <span>Qty</span>
             <input id="qtyInput" type="number" min="1" step="1" value="75" class="w-14 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 font-semibold text-cyan-300 tabular-nums focus:outline-none" />
           </label>
+          <label class="inline-flex items-center gap-1 text-rose-300" title="Daily Max Loss Guard">
+            <span>MaxL ₹</span>
+            <input id="maxLossInput" type="number" min="200" step="100" value="1500" class="w-16 rounded border border-rose-500/30 bg-slate-950 px-1.5 py-0.5 font-semibold text-rose-300 tabular-nums focus:outline-none" />
+          </label>
         </div>
         <div id="riskCalcTxt" class="font-semibold text-slate-200 tabular-nums">--</div>
       </div>
     </div>
 
-    <div class="stat mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <!-- A+ Confluence Checklist Strip -->
+    <div id="confluenceStrip" class="stat mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-semibold text-slate-300">Setup Quality:</span>
+        <span id="confBadge" class="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">--</span>
+        <span id="chkTrend" class="rounded border border-slate-800 bg-slate-950 px-1.5 py-0.5 text-[10px] text-slate-400">Trend</span>
+        <span id="chkVwap" class="rounded border border-slate-800 bg-slate-950 px-1.5 py-0.5 text-[10px] text-slate-400">VWAP</span>
+        <span id="chkAdx" class="rounded border border-slate-800 bg-slate-950 px-1.5 py-0.5 text-[10px] text-slate-400">ADX</span>
+        <span id="chkOi" class="rounded border border-slate-800 bg-slate-950 px-1.5 py-0.5 text-[10px] text-slate-400">OI</span>
+        <span id="chkTime" class="rounded border border-slate-800 bg-slate-950 px-1.5 py-0.5 text-[10px] text-slate-400">Time</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="volBadge" class="rounded border border-slate-800 bg-slate-950 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">Normal Vol</span>
+        <span id="stopTodayBadge" class="hidden rounded border border-rose-500/60 bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-200">🛑 STOP FOR TODAY</span>
+      </div>
+    </div>
+
+    <div class="stat mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-slate-400">Latest Signal: <strong id="lastSigTxt" class="text-white">Scanning...</strong></span>
         <span id="blockerPill" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-slate-300">--</span>
       </div>
       <div class="flex items-center gap-2">
         <span id="lastSigTime" class="text-[11px] text-slate-500">--:--</span>
+        <button type="button" id="copyPlanBtn" class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25">📋 Copy Plan</button>
         <button type="button" id="sendTgBtn" class="rounded-md border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/25">✈ Send to Telegram</button>
       </div>
     </div>
@@ -465,7 +487,7 @@
 (function () {
   'use strict';
 
-  const KEYS = { upstox: 'ndash7_upstox', custom: 'ndash7_custom', proxy: 'ndash7_proxy', secret: 'ndash7_secret', gemini: 'ndash7_gemini', tg: 'ndash7_tg' };
+  const KEYS = { upstox: 'ndash7_upstox', custom: 'ndash7_custom', proxy: 'ndash7_proxy', secret: 'ndash7_secret', gemini: 'ndash7_gemini', tg: 'ndash7_tg', prefs: 'ndash11_prefs' };
   const IST_OFFSET_MS = (9 * 60 + 15) * 60000;
   const IST_SHIFT_MS = 5.5 * 3600000;
   const MAX_1M = 4000;
@@ -482,7 +504,7 @@
     index: 'NIFTY', tf: 15, chartType: 'RENKO', brickSize: 0, todayOnly: true, mode: 'DEMO', playing: true,
     strict: true, mtf: true, trail: true, sound: true,
     adxMin: 15, vwapBand: true, consolFilter: true, sessionGuard: false, swingSl: true,
-    strikeOffset: 0, capital: 100000, riskPct: 1, lots: 1, qty: 75,
+    strikeOffset: 0, capital: 100000, riskPct: 1, maxDailyLoss: 1500, dailyStopped: false, lots: 1, qty: 75,
     signalFilter: 'ALL',
     zones: { resistance: true, decision: true, support: true, vwap: true, st: true, ema: true, vp: true, vol: true, levels: true, oi: true, tradeLines: true, signals: true },
     data: {
@@ -507,7 +529,7 @@
     atmTxt: $('atmTxt'), mtfStatusTxt: $('mtfStatusTxt'), mtfBtn: $('mtfBtn'),
     filterTxt: $('filterTxt'), strictBtn: $('strictBtn'), trailTxt: $('trailTxt'), trailBtn: $('trailBtn'),
     adxMinInput: $('adxMinInput'), vwapBandBtn: $('vwapBandBtn'), consolBtn: $('consolBtn'), sessionGuardBtn: $('sessionGuardBtn'), swingSlBtn: $('swingSlBtn'), regimeStatusTxt: $('regimeStatusTxt'),
-    pickedStrikeTxt: $('pickedStrikeTxt'), capInput: $('capInput'), riskPctInput: $('riskPctInput'), lotMinusBtn: $('lotMinusBtn'), lotPlusBtn: $('lotPlusBtn'), lotTxt: $('lotTxt'), qtyInput: $('qtyInput'), riskCalcTxt: $('riskCalcTxt'), dailyPnlPill: $('dailyPnlPill'),
+    pickedStrikeTxt: $('pickedStrikeTxt'), capInput: $('capInput'), riskPctInput: $('riskPctInput'), lotMinusBtn: $('lotMinusBtn'), lotPlusBtn: $('lotPlusBtn'), lotTxt: $('lotTxt'), qtyInput: $('qtyInput'), riskCalcTxt: $('riskCalcTxt'), dailyPnlPill: $('dailyPnlPill'), maxLossInput: $('maxLossInput'), copyPlanBtn: $('copyPlanBtn'), confBadge: $('confBadge'), chkTrend: $('chkTrend'), chkVwap: $('chkVwap'), chkAdx: $('chkAdx'), chkOi: $('chkOi'), chkTime: $('chkTime'), volBadge: $('volBadge'), stopTodayBadge: $('stopTodayBadge'),
     lastSigTxt: $('lastSigTxt'), blockerPill: $('blockerPill'), lastSigTime: $('lastSigTime'), sendTgBtn: $('sendTgBtn'), hardRefreshBtn: $('hardRefreshBtn'),
     chartWrap: $('chartWrap'), canvas: $('canvas'), hoverTip: $('hoverTip'),
     playBtn: $('playBtn'), resetBtn: $('resetBtn'), brickSizeInput: $('brickSizeInput'), todayOnlyBtn: $('todayOnlyBtn'),
@@ -812,7 +834,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '10.0.0';
+  const APP_VERSION = '11.0.0';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -1253,7 +1275,7 @@
     beep(s.type);
     logAlert(s.type, meta.title + ' ' + s.type + ' (' + (s.score || 75) + '%) @ ' + fmt(s.entry) + ' (T1 ' + fmt(s.t1, 0) + ')');
     toast(meta.title + ' ' + s.type + ' @ ' + fmt(s.entry), false);
-    if (state.tgAuto) sendTelegram(txt, true);
+    if (state.tgAuto && !state.dailyStopped) sendTelegram(txt, true);
   }
 
   function announceStatus(s, newStatus) {
@@ -1526,6 +1548,95 @@
       '<span class="text-[10px] text-slate-400">(Safe Qty ~' + maxSafeQty + ')</span>';
   }
 
+  function savePrefs() {
+    try {
+      localStorage.setItem(KEYS.prefs, JSON.stringify({
+        tf: state.tf, chartType: state.chartType, todayOnly: state.todayOnly,
+        adxMin: state.adxMin, vwapBand: state.vwapBand, consolFilter: state.consolFilter,
+        sessionGuard: state.sessionGuard, swingSl: state.swingSl,
+        capital: state.capital, riskPct: state.riskPct, maxDailyLoss: state.maxDailyLoss
+      }));
+    } catch (e) {}
+  }
+
+  function loadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(KEYS.prefs) || 'null');
+      if (!p) return;
+      if ([1, 5, 15, 60].includes(p.tf)) state.tf = p.tf;
+      if (p.chartType === 'RENKO' || p.chartType === 'CANDLE') state.chartType = p.chartType;
+      if (typeof p.todayOnly === 'boolean') state.todayOnly = p.todayOnly;
+      if (typeof p.adxMin === 'number' && p.adxMin >= 5 && p.adxMin <= 60) state.adxMin = p.adxMin;
+      if (typeof p.vwapBand === 'boolean') state.vwapBand = p.vwapBand;
+      if (typeof p.consolFilter === 'boolean') state.consolFilter = p.consolFilter;
+      if (typeof p.sessionGuard === 'boolean') state.sessionGuard = p.sessionGuard;
+      if (typeof p.swingSl === 'boolean') state.swingSl = p.swingSl;
+      if (typeof p.capital === 'number' && p.capital > 0) state.capital = p.capital;
+      if (typeof p.riskPct === 'number' && p.riskPct > 0) state.riskPct = p.riskPct;
+      if (typeof p.maxDailyLoss === 'number' && p.maxDailyLoss >= 200) state.maxDailyLoss = p.maxDailyLoss;
+    } catch (e) {}
+  }
+
+  function renderConfluence(snap) {
+    if (!el.confBadge) return;
+    const { cs, vw, adx, d5, d15 } = snap;
+    if (!cs.length) return;
+    const last = cs[cs.length - 1];
+    const atr = atrArr(cs, 14);
+    const curAtr = Math.max(atr[atr.length - 1] || 1, 1);
+    const curRng = Math.max(last.h - last.l, 0);
+    const ratio = curRng / curAtr;
+
+    if (el.volBadge) {
+      if (ratio >= 1.6) {
+        el.volBadge.textContent = '⚡ High Vol';
+        el.volBadge.className = 'rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300';
+      } else if (ratio <= 0.55) {
+        el.volBadge.textContent = '😴 Low Vol';
+        el.volBadge.className = 'rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400';
+      } else {
+        el.volBadge.textContent = 'Normal Vol';
+        el.volBadge.className = 'rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300';
+      }
+    }
+
+    const bullTrend = d5 === 1 && d15 === 1;
+    const bearTrend = d5 === -1 && d15 === -1;
+    const cTrend = bullTrend || bearTrend;
+    const curDir = bullTrend ? 1 : bearTrend ? -1 : (last.c >= vw[vw.length - 1] ? 1 : -1);
+    const cVwap = passesVwapBand(last.c, vw[vw.length - 1], curAtr, curDir);
+    const cAdx = (adx[adx.length - 1] || 0) >= state.adxMin;
+    const step = META[state.index].strikeStep;
+    const wall = curDir === 1 ? (state.oc && state.oc.ceWall) : (state.oc && state.oc.peWall);
+    const cOi = !wall || Math.abs(wall - last.c) >= step * 0.6;
+    const cTime = sessionStatusAt(marketOpenNow() ? Date.now() : last.t) === 'PRIME';
+
+    const setPill = (node, ok, lbl) => {
+      if (!node) return;
+      node.textContent = (ok ? '✓ ' : '· ') + lbl;
+      node.className = ok
+        ? 'rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300'
+        : 'rounded border border-slate-800 bg-slate-950 px-1.5 py-0.5 text-[10px] text-slate-500';
+    };
+    setPill(el.chkTrend, cTrend, 'Trend');
+    setPill(el.chkVwap, cVwap, 'VWAP');
+    setPill(el.chkAdx, cAdx, 'ADX');
+    setPill(el.chkOi, cOi, 'OI Clear');
+    setPill(el.chkTime, cTime, 'Time');
+
+    const total = [cTrend, cVwap, cAdx, cOi, cTime].filter(Boolean).length;
+    if (total === 5) {
+      el.confBadge.textContent = '5/5 A+ SETUP';
+      el.confBadge.className = 'rounded border border-emerald-500/60 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300';
+    } else if (total === 4) {
+      el.confBadge.textContent = '4/5 STRONG';
+      el.confBadge.className = 'rounded border border-cyan-500/50 bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-300';
+    } else {
+      el.confBadge.textContent = total + '/5 WAIT';
+      el.confBadge.className = 'rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-300';
+    }
+  }
+
   function renderMarket() {
     const open = marketOpenNow();
     el.mktBadge.className = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ' +
@@ -1641,6 +1752,7 @@
       el.blockerPill.className = 'rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300';
     }
 
+    renderConfluence(snapshot());
     renderStrikeAndRisk(last.c, atr, sig, d15 === 1);
   }
 
@@ -1957,6 +2069,11 @@
       if (s.status === 'T2 HIT') netPnl += targetRupees(s, s.t2);
       else if (s.status === 'T1 HIT') netPnl += targetRupees(s, s.t1);
       else if (s.status === 'SL HIT') netPnl -= slRupees(s);
+    }
+    state.dailyStopped = state.todayOnly && netPnl <= -(state.maxDailyLoss || 1500);
+    if (el.stopTodayBadge) {
+      if (state.dailyStopped) el.stopTodayBadge.classList.remove('hidden');
+      else el.stopTodayBadge.classList.add('hidden');
     }
     if (el.dailyPnlPill) {
       const sign = netPnl > 0 ? '+' : netPnl < 0 ? '-' : '';
@@ -2581,6 +2698,45 @@
       toast('Kamal Terminal v' + APP_VERSION + ' ready!', false);
     }
   } catch (e) {}
+  loadPrefs();
+  if (el.adxMinInput) el.adxMinInput.value = String(state.adxMin);
+  if (el.capInput) el.capInput.value = String(state.capital);
+  if (el.riskPctInput) el.riskPctInput.value = String(state.riskPct);
+  if (el.maxLossInput) el.maxLossInput.value = String(state.maxDailyLoss);
+  if (el.todayOnlyBtn) el.todayOnlyBtn.textContent = state.todayOnly ? '📅 Today Only: ON' : '📅 All Days';
+  if (el.sessionGuardBtn) el.sessionGuardBtn.textContent = state.sessionGuard ? 'Session Guard: ON' : 'Session Guard: OFF';
+  if (el.swingSlBtn) el.swingSlBtn.textContent = state.swingSl ? 'Swing SL: ON' : 'Swing SL: OFF';
+  setActive('.tf-btn', 'data-tf', String(state.tf), ON_TF, OFF_TF);
+  setActive('.ctype-btn', 'data-ctype', state.chartType, 'ctype-btn on rounded-md px-2.5 py-1 text-xs font-semibold', 'ctype-btn rounded-md px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-white');
+
+  if (el.maxLossInput) {
+    el.maxLossInput.addEventListener('input', () => {
+      const v = Number(el.maxLossInput.value);
+      state.maxDailyLoss = v >= 200 ? Math.round(v) : 1500;
+      savePrefs(); renderTable();
+    });
+  }
+  if (el.copyPlanBtn) {
+    el.copyPlanBtn.addEventListener('click', async () => {
+      const s = snapshot().sigs[0];
+      const txt = s ? (signalText(s) + '\nSetup: ' + (el.confBadge ? el.confBadge.textContent : '')) : (META[state.index].title + ' Live: ' + el.ltpText.textContent);
+      try { await navigator.clipboard.writeText(txt); toast('Trade Plan copy ho gaya!', false); }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        toast('Trade Plan copy ho gaya!', false);
+      }
+    });
+  }
+  ['adxMinInput', 'capInput', 'riskPctInput'].forEach((id) => {
+    const n = $(id); if (n) n.addEventListener('change', savePrefs);
+  });
+  ['todayOnlyBtn', 'vwapBandBtn', 'consolBtn', 'sessionGuardBtn', 'swingSlBtn'].forEach((id) => {
+    const n = $(id); if (n) n.addEventListener('click', () => setTimeout(savePrefs, 0));
+  });
+  document.querySelectorAll('.tf-btn, .ctype-btn').forEach((b) => b.addEventListener('click', () => setTimeout(savePrefs, 0)));
+
   initDemo();
   renderAll();
   restartLoop();
@@ -2588,6 +2744,7 @@
 </script>
 </body>
 </html>
+
 
 
 
