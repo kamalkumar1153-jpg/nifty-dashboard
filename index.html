@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kamal Terminal" />
 <link id="pwaManifest" rel="manifest" href="" />
-<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v11.0 Pro</title>
+<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v12.1 Pro</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -98,7 +98,7 @@
       <button type="button" data-index="SENSEX" class="idx-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition">SENSEX</button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v11.0 Pro</span>
+      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v12.1 Pro</span>
       <button type="button" id="hardRefreshBtn" title="Cache-busting reload" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800">↻ App</button>
       <span id="mktBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
         <span id="mktDot" class="h-2 w-2 rounded-full bg-slate-400"></span><span id="mktText">IST check...</span>
@@ -194,6 +194,8 @@
         <button type="button" id="consolBtn" class="rounded-md border border-violet-500/40 bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-200">Consolidation Filter: ON</button>
         <button type="button" id="sessionGuardBtn" class="rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">Session Guard: OFF</button>
         <button type="button" id="swingSlBtn" class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">Swing SL: ON</button>
+        <button type="button" id="retestBtn" class="rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">Retest Entry: OFF</button>
+        <button type="button" id="strictAPlusBtn" class="rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">🔥 Strict A+: OFF</button>
       </div>
       <span id="regimeStatusTxt" class="text-[11px] font-semibold text-slate-300">Regime: Checking...</span>
     </div>
@@ -209,7 +211,10 @@
           <button type="button" data-offset="1" class="stk-btn rounded px-2 py-1 font-semibold text-slate-400 hover:text-white">+1</button>
           <button type="button" data-offset="2" class="stk-btn rounded px-2 py-1 font-semibold text-slate-400 hover:text-white">+2</button>
         </div>
-        <div id="pickedStrikeTxt" class="font-bold text-white tabular-nums">--</div>
+        <div class="text-right">
+          <div id="pickedStrikeTxt" class="font-bold text-white tabular-nums">--</div>
+          <div id="thetaWarnTxt" class="hidden text-[10px] font-bold text-rose-300">⚠ Expiry Theta Trap — ATM / ITM-1 prefer karein</div>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2 lg:border-t-0 lg:pt-0">
@@ -256,6 +261,17 @@
         <span id="volBadge" class="rounded border border-slate-800 bg-slate-950 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">Normal Vol</span>
         <span id="stopTodayBadge" class="hidden rounded border border-rose-500/60 bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-200">🛑 STOP FOR TODAY</span>
       </div>
+    </div>
+
+    <!-- India VIX Expected Daily Range Bar -->
+    <div id="vixStrip" class="stat mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold text-fuchsia-300">📊 India VIX:</span>
+        <input id="vixInput" type="number" min="5" max="80" step="0.1" value="14.0" class="w-14 rounded border border-fuchsia-500/30 bg-slate-950 px-1.5 py-0.5 text-center font-bold text-fuchsia-200 tabular-nums focus:outline-none" />
+        <span id="vixSrcBadge" class="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-slate-300">MANUAL</span>
+        <span id="vixRegimeTxt" class="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">Normal Range</span>
+      </div>
+      <div id="vixRangeTxt" class="font-semibold text-slate-200 tabular-nums">Expected Range: --</div>
     </div>
 
     <div class="stat mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -315,6 +331,7 @@
       <button type="button" data-zone="levels" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-200">📐 PDH/PDL &amp; ORB</button>
       <button type="button" data-zone="oi" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-1.5 text-xs font-medium text-fuchsia-200">🛡 OI Walls</button>
       <button type="button" data-zone="tradeLines" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-lime-500/40 bg-lime-500/10 px-3 py-1.5 text-xs font-medium text-lime-200">🎯 Trade Lines</button>
+      <button type="button" data-zone="vixLines" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-1.5 text-xs font-medium text-fuchsia-200">📊 VIX H/L</button>
       <button type="button" data-zone="signals" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-medium text-slate-200">▲▼ Signals</button>
     </div>
   </section>
@@ -435,6 +452,24 @@
     </div>
   </section>
 
+  <!-- Personal Real Trade Journal -->
+  <section class="glass-card mb-3 rounded-2xl p-4">
+    <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-white">📓 Real Trade Journal</h2>
+        <span id="jrTotalPill" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-slate-300 tabular-nums">Total: ₹0</span>
+      </div>
+      <button type="button" id="jrClearBtn" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-slate-700">Clear All</button>
+    </div>
+    <div class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-4">
+      <input id="jrStrike" type="text" placeholder="e.g. BNF 63000 PE (1L)" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none" />
+      <input id="jrPnl" type="number" step="10" placeholder="P&amp;L ₹ (e.g. -600 / 1200)" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 tabular-nums focus:outline-none" />
+      <input id="jrNote" type="text" placeholder="Mistake / Lesson (optional)" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none" />
+      <button type="button" id="jrAddBtn" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">+ Save Trade</button>
+    </div>
+    <div id="jrList" class="max-h-40 space-y-1.5 overflow-y-auto text-xs"></div>
+  </section>
+
   <!-- Signals + Walk-Forward In-Sample / Out-of-Sample Backtest -->
   <section class="glass-card rounded-2xl p-4">
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -487,7 +522,7 @@
 (function () {
   'use strict';
 
-  const KEYS = { upstox: 'ndash7_upstox', custom: 'ndash7_custom', proxy: 'ndash7_proxy', secret: 'ndash7_secret', gemini: 'ndash7_gemini', tg: 'ndash7_tg', prefs: 'ndash11_prefs' };
+  const KEYS = { upstox: 'ndash7_upstox', custom: 'ndash7_custom', proxy: 'ndash7_proxy', secret: 'ndash7_secret', gemini: 'ndash7_gemini', tg: 'ndash7_tg', prefs: 'ndash11_prefs', journal: 'ndash12_journal' };
   const IST_OFFSET_MS = (9 * 60 + 15) * 60000;
   const IST_SHIFT_MS = 5.5 * 3600000;
   const MAX_1M = 4000;
@@ -503,10 +538,10 @@
   const state = {
     index: 'NIFTY', tf: 15, chartType: 'RENKO', brickSize: 0, todayOnly: true, mode: 'DEMO', playing: true,
     strict: true, mtf: true, trail: true, sound: true,
-    adxMin: 15, vwapBand: true, consolFilter: true, sessionGuard: false, swingSl: true,
-    strikeOffset: 0, capital: 100000, riskPct: 1, maxDailyLoss: 1500, dailyStopped: false, lots: 1, qty: 75,
+    adxMin: 15, vwapBand: true, consolFilter: true, sessionGuard: false, swingSl: true, retestEntry: false, strictAPlus: false,
+    strikeOffset: 0, capital: 100000, riskPct: 1, maxDailyLoss: 1500, dailyStopped: false, vix: 14.0, vixLive: false, vixLastFetch: 0, lots: 1, qty: 75,
     signalFilter: 'ALL',
-    zones: { resistance: true, decision: true, support: true, vwap: true, st: true, ema: true, vp: true, vol: true, levels: true, oi: true, tradeLines: true, signals: true },
+    zones: { resistance: true, decision: true, support: true, vwap: true, st: true, ema: true, vp: true, vol: true, levels: true, oi: true, tradeLines: true, vixLines: true, signals: true },
     data: {
       NIFTY: { c1: [], lastFetch: 0, histLoaded: false, regime: 1, regimeLeft: 40 },
       BANKNIFTY: { c1: [], lastFetch: 0, histLoaded: false, regime: 1, regimeLeft: 32 },
@@ -528,8 +563,8 @@
     trendBadge: $('trendBadge'), trendDot: $('trendDot'), trendTxt: $('trendTxt'),
     atmTxt: $('atmTxt'), mtfStatusTxt: $('mtfStatusTxt'), mtfBtn: $('mtfBtn'),
     filterTxt: $('filterTxt'), strictBtn: $('strictBtn'), trailTxt: $('trailTxt'), trailBtn: $('trailBtn'),
-    adxMinInput: $('adxMinInput'), vwapBandBtn: $('vwapBandBtn'), consolBtn: $('consolBtn'), sessionGuardBtn: $('sessionGuardBtn'), swingSlBtn: $('swingSlBtn'), regimeStatusTxt: $('regimeStatusTxt'),
-    pickedStrikeTxt: $('pickedStrikeTxt'), capInput: $('capInput'), riskPctInput: $('riskPctInput'), lotMinusBtn: $('lotMinusBtn'), lotPlusBtn: $('lotPlusBtn'), lotTxt: $('lotTxt'), qtyInput: $('qtyInput'), riskCalcTxt: $('riskCalcTxt'), dailyPnlPill: $('dailyPnlPill'), maxLossInput: $('maxLossInput'), copyPlanBtn: $('copyPlanBtn'), confBadge: $('confBadge'), chkTrend: $('chkTrend'), chkVwap: $('chkVwap'), chkAdx: $('chkAdx'), chkOi: $('chkOi'), chkTime: $('chkTime'), volBadge: $('volBadge'), stopTodayBadge: $('stopTodayBadge'),
+    adxMinInput: $('adxMinInput'), vwapBandBtn: $('vwapBandBtn'), consolBtn: $('consolBtn'), sessionGuardBtn: $('sessionGuardBtn'), swingSlBtn: $('swingSlBtn'), retestBtn: $('retestBtn'), strictAPlusBtn: $('strictAPlusBtn'), thetaWarnTxt: $('thetaWarnTxt'), jrTotalPill: $('jrTotalPill'), jrStrike: $('jrStrike'), jrPnl: $('jrPnl'), jrNote: $('jrNote'), jrAddBtn: $('jrAddBtn'), jrClearBtn: $('jrClearBtn'), jrList: $('jrList'), regimeStatusTxt: $('regimeStatusTxt'),
+    pickedStrikeTxt: $('pickedStrikeTxt'), capInput: $('capInput'), riskPctInput: $('riskPctInput'), lotMinusBtn: $('lotMinusBtn'), lotPlusBtn: $('lotPlusBtn'), lotTxt: $('lotTxt'), qtyInput: $('qtyInput'), riskCalcTxt: $('riskCalcTxt'), dailyPnlPill: $('dailyPnlPill'), maxLossInput: $('maxLossInput'), copyPlanBtn: $('copyPlanBtn'), confBadge: $('confBadge'), chkTrend: $('chkTrend'), chkVwap: $('chkVwap'), chkAdx: $('chkAdx'), chkOi: $('chkOi'), chkTime: $('chkTime'), volBadge: $('volBadge'), stopTodayBadge: $('stopTodayBadge'), vixInput: $('vixInput'), vixSrcBadge: $('vixSrcBadge'), vixRegimeTxt: $('vixRegimeTxt'), vixRangeTxt: $('vixRangeTxt'),
     lastSigTxt: $('lastSigTxt'), blockerPill: $('blockerPill'), lastSigTime: $('lastSigTime'), sendTgBtn: $('sendTgBtn'), hardRefreshBtn: $('hardRefreshBtn'),
     chartWrap: $('chartWrap'), canvas: $('canvas'), hoverTip: $('hoverTip'),
     playBtn: $('playBtn'), resetBtn: $('resetBtn'), brickSizeInput: $('brickSizeInput'), todayOnlyBtn: $('todayOnlyBtn'),
@@ -834,7 +869,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '11.0.0';
+  const APP_VERSION = '12.0.0';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -886,6 +921,18 @@
     return Math.min(99, Math.max(40, Math.round(sc)));
   }
 
+  function passesStrictAPlus(dir, price, t, vwVal, atrVal, adxVal, mtfOk, score, meta) {
+    if (!state.strictAPlus) return true;
+    if ((score || 0) < 85) return false;
+    if (!mtfOk) return false;
+    if (!passesVwapBand(price, vwVal, atrVal, dir)) return false;
+    if ((adxVal || 0) < state.adxMin) return false;
+    const wall = dir === 1 ? (state.oc && state.oc.ceWall) : (state.oc && state.oc.peWall);
+    if (wall && Math.abs(wall - price) < meta.strikeStep * 0.6) return false;
+    if (sessionStatusAt(t) !== 'PRIME') return false;
+    return true;
+  }
+
   function getBlockerReason(snap) {
     const { cs, vw, st, adx, d1, d5, d15, consolidating, renko } = snap;
     if (!cs.length) return 'Data load ho raha hai...';
@@ -900,6 +947,11 @@
     if (state.mtf && !mtfBull && !mtfBear) return 'Blocked: MTF Mixed (5m' + (d5 === 1 ? '▲' : '▼') + ' 15m' + (d15 === 1 ? '▲' : '▼') + ')';
     const curDir = mtfBull ? 1 : mtfBear ? -1 : (last.c >= vw[vw.length - 1] ? 1 : -1);
     if (!passesVwapBand(last.c, vw[vw.length - 1], atr[atr.length - 1], curDir)) return 'Blocked: Near VWAP Band';
+    if (state.strictAPlus) {
+      if (sessionStatusAt(last.t) !== 'PRIME') return 'Strict A+: Time Window Skip';
+      const wA = curDir === 1 ? (state.oc && state.oc.ceWall) : (state.oc && state.oc.peWall);
+      if (wA && Math.abs(wA - last.c) < META[state.index].strikeStep * 0.6) return 'Strict A+: OI Wall Near';
+    }
     if (state.strict && state.chartType !== 'RENKO') {
       const r = rsiArr(cs.map((c) => c.c)).pop();
       const stDir = st[st.length - 1].dir;
@@ -1028,8 +1080,11 @@
 
       const rng = Math.max(cs[i].h - cs[i].l, 0.01);
       const body = Math.abs(c - cs[i].o);
-      const momBuy = c > cs[i].o && body >= rng * 0.30;
-      const momSell = c < cs[i].o && body >= rng * 0.30;
+      const needRetest = state.retestEntry || state.strictAPlus;
+      const retestBuy = !needRetest || (cs[i].l <= f[i] * 1.0005 && c > f[i]);
+      const retestSell = !needRetest || (cs[i].h >= f[i] * 0.9995 && c < f[i]);
+      const momBuy = c > cs[i].o && body >= rng * 0.30 && retestBuy;
+      const momSell = c < cs[i].o && body >= rng * 0.30 && retestSell;
       const emaGapOk = Math.abs(cd) >= (a[i] || 1) * 0.06;
       const canReBuy = lastWasSl && !reentryUsed && lastSlDir === 1 && (i - lastIdx <= 5) && c > lastEntry && momBuy && mtfBuy;
       const canReSell = lastWasSl && !reentryUsed && lastSlDir === -1 && (i - lastIdx <= 5) && c < lastEntry && momSell && mtfSell;
@@ -1051,9 +1106,11 @@
       }
       const maxCap = state.swingSl ? Math.round(meta.maxSl * 1.4) : meta.maxSl;
       const slPts = Math.min(maxCap, Math.max(meta.minSl, rawSlPts));
+      const sigScore = calcSigScore(dir, adx[i], (dir === 1 ? mtfBuy : mtfSell), true, (dir === 1 ? strictBuy : strictSell), c, null);
+      if (!passesStrictAPlus(dir, c, cs[i].t, vw[i], a[i], adx[i], (dir === 1 ? mtfBuy : mtfSell), sigScore, meta)) continue;
       const sig = {
         type, i, t: cs[i].t, entry: c, reentry: isReentry,
-        score: calcSigScore(dir, adx[i], (dir === 1 ? mtfBuy : mtfSell), true, (dir === 1 ? strictBuy : strictSell), c, null),
+        score: sigScore,
         sl: +(c - dir * slPts).toFixed(2),
         t1: +(c + dir * slPts * meta.rrT1).toFixed(2),
         t2: +(c + dir * slPts * meta.rrT2).toFixed(2),
@@ -1166,10 +1223,12 @@
 
       const type = cur.dir === 1 ? 'BUY' : 'SELL';
       const dir = cur.dir;
+      const sigScore = calcSigScore(dir, adx[cIdx], mtfOk, true, true, cur.c, null);
+      if (!passesStrictAPlus(dir, cur.c, cur.t, vw[cIdx] || cur.c, curAtr, adx[cIdx], mtfOk, sigScore, meta)) continue;
       const slPts = Math.min(meta.maxSl, Math.max(meta.minSl, brickSize * 1.1));
       const sig = {
         type, i, t: cur.t, entry: cur.c,
-        score: calcSigScore(dir, adx[cIdx], mtfOk, true, true, cur.c, null),
+        score: sigScore,
         sl: +(cur.c - dir * slPts).toFixed(2),
         t1: +(cur.c + dir * slPts * meta.rrT1).toFixed(2),
         t2: +(cur.c + dir * slPts * meta.rrT2).toFixed(2),
@@ -1186,7 +1245,7 @@
     const k = state.index, arr = state.data[k].c1;
     const last = arr[arr.length - 1];
     const key = [k, state.tf, state.chartType, state.brickSize, state.strict, state.mtf, state.trail,
-      state.adxMin, state.vwapBand, state.consolFilter, state.sessionGuard, state.swingSl, arr.length,
+      state.adxMin, state.vwapBand, state.consolFilter, state.sessionGuard, state.swingSl, state.retestEntry, state.strictAPlus, arr.length,
       last ? last.t : 0, last ? last.c : 0, last ? last.h : 0, last ? last.l : 0].join('|');
     if (key !== memo.key) {
       const cs = aggregate(arr, state.tf);
@@ -1353,6 +1412,9 @@
       }
       if (manual || !state.oc.isLive || (marketOpenNow() && Date.now() - (state.oc.lastFetch || 0) > 15000)) {
         fetchLiveOptionChain(false);
+      }
+      if (manual || !state.vixLive || (marketOpenNow() && Date.now() - (state.vixLastFetch || 0) > 60000)) {
+        fetchLiveVix();
       }
 
       if (ltp !== null) {
@@ -1546,6 +1608,14 @@
       'Max Risk <span class="text-amber-300">₹' + fmt(maxLossBudget, 0) + '</span> • ' +
       'Est SL <span class="' + (overRisk ? 'text-rose-400' : 'text-emerald-400') + '">₹' + fmt(estLossAtQty, 0) + '</span> ' +
       '<span class="text-[10px] text-slate-400">(Safe Qty ~' + maxSafeQty + ')</span>';
+    if (el.thetaWarnTxt) {
+      const activeIsCall = sig ? sig.type === 'BUY' : !!bullTrend;
+      const curOptLtp = getOptionLtp(picked, activeIsCall);
+      const isExpiry = isExpiryToday(meta);
+      const cheapOtm = (state.strikeOffset > 0) || (curOptLtp !== null && curOptLtp < 80);
+      if (isExpiry && cheapOtm) el.thetaWarnTxt.classList.remove('hidden');
+      else el.thetaWarnTxt.classList.add('hidden');
+    }
   }
 
   function savePrefs() {
@@ -1553,8 +1623,8 @@
       localStorage.setItem(KEYS.prefs, JSON.stringify({
         tf: state.tf, chartType: state.chartType, todayOnly: state.todayOnly,
         adxMin: state.adxMin, vwapBand: state.vwapBand, consolFilter: state.consolFilter,
-        sessionGuard: state.sessionGuard, swingSl: state.swingSl,
-        capital: state.capital, riskPct: state.riskPct, maxDailyLoss: state.maxDailyLoss
+        sessionGuard: state.sessionGuard, swingSl: state.swingSl, retestEntry: state.retestEntry, strictAPlus: state.strictAPlus,
+        capital: state.capital, riskPct: state.riskPct, maxDailyLoss: state.maxDailyLoss, vix: state.vix
       }));
     } catch (e) {}
   }
@@ -1571,9 +1641,12 @@
       if (typeof p.consolFilter === 'boolean') state.consolFilter = p.consolFilter;
       if (typeof p.sessionGuard === 'boolean') state.sessionGuard = p.sessionGuard;
       if (typeof p.swingSl === 'boolean') state.swingSl = p.swingSl;
+      if (typeof p.retestEntry === 'boolean') state.retestEntry = p.retestEntry;
+      if (typeof p.strictAPlus === 'boolean') state.strictAPlus = p.strictAPlus;
       if (typeof p.capital === 'number' && p.capital > 0) state.capital = p.capital;
       if (typeof p.riskPct === 'number' && p.riskPct > 0) state.riskPct = p.riskPct;
       if (typeof p.maxDailyLoss === 'number' && p.maxDailyLoss >= 200) state.maxDailyLoss = p.maxDailyLoss;
+      if (typeof p.vix === 'number' && p.vix >= 5 && p.vix <= 80) state.vix = p.vix;
     } catch (e) {}
   }
 
@@ -1635,6 +1708,57 @@
       el.confBadge.textContent = total + '/5 WAIT';
       el.confBadge.className = 'rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-300';
     }
+  }
+
+  function renderVixRange() {
+    if (!el.vixRangeTxt) return;
+    const arr = state.data[state.index].c1;
+    const spot = arr.length ? arr[arr.length - 1].c : META[state.index].basePrice;
+    const base = (arr.length ? prevDayClose(arr) : 0) || spot;
+    const vix = Math.max(5, Math.min(80, Number(state.vix) || 14));
+    const movePct = vix / Math.sqrt(252);
+    const movePts = base * (movePct / 100);
+    const low = base - movePts;
+    const high = base + movePts;
+    el.vixRangeTxt.innerHTML =
+      'Daily Move <span class="text-fuchsia-300">±' + movePct.toFixed(2) + '% (±' + Math.round(movePts) + 'pt)</span> • ' +
+      '<span class="text-rose-300">' + fmt(low, 0) + '</span> – <span class="text-emerald-300">' + fmt(high, 0) + '</span>';
+    if (el.vixSrcBadge) {
+      el.vixSrcBadge.textContent = state.vixLive ? 'LIVE' : 'MANUAL';
+      el.vixSrcBadge.className = state.vixLive
+        ? 'rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300'
+        : 'rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-slate-300';
+    }
+    if (el.vixRegimeTxt) {
+      if (vix < 12) {
+        el.vixRegimeTxt.textContent = 'Calm / Theta Risk';
+        el.vixRegimeTxt.className = 'rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300';
+      } else if (vix <= 16) {
+        el.vixRegimeTxt.textContent = 'Normal Range';
+        el.vixRegimeTxt.className = 'rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300';
+      } else {
+        el.vixRegimeTxt.textContent = 'High Vol • Wide Swings';
+        el.vixRegimeTxt.className = 'rounded border border-rose-500/40 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300';
+      }
+    }
+  }
+
+  async function fetchLiveVix() {
+    if (state.mode !== 'UPSTOX' || (!state.upToken && !state.proxyUrl)) return;
+    try {
+      const vKey = 'NSE_INDEX|India VIX';
+      const res = await fetch(buildUrl('https://api.upstox.com/v2/market-quote/ltp?instrument_key=' + encodeURIComponent(vKey)), { headers: upHeaders() });
+      if (!res.ok) return;
+      const j = await res.json();
+      const q = j.data && (j.data['NSE_INDEX:India VIX'] || Object.values(j.data)[0]);
+      if (q && typeof q.last_price === 'number' && q.last_price > 0) {
+        state.vix = +q.last_price.toFixed(2);
+        state.vixLive = true;
+        state.vixLastFetch = Date.now();
+        if (el.vixInput) el.vixInput.value = state.vix.toFixed(2);
+        renderVixRange();
+      }
+    } catch (e) {}
   }
 
   function renderMarket() {
@@ -1753,6 +1877,7 @@
     }
 
     renderConfluence(snapshot());
+    renderVixRange();
     renderStrikeAndRisk(last.c, atr, sig, d15 === 1);
   }
 
@@ -1908,6 +2033,13 @@
       drawKeyLine(lv.pdl, 'rgba(56,189,248,0.75)', 'PDL');
       drawKeyLine(lv.orbHigh, 'rgba(251,191,36,0.8)', 'ORB H');
       drawKeyLine(lv.orbLow, 'rgba(251,191,36,0.8)', 'ORB L');
+    }
+    if (state.zones.vixLines) {
+      const arrAll = state.data[state.index].c1;
+      const baseV = (arrAll.length ? prevDayClose(arrAll) : 0) || view[view.length - 1].c;
+      const movePts = baseV * ((Math.max(5, Math.min(80, Number(state.vix) || 14)) / Math.sqrt(252)) / 100);
+      drawKeyLine(+(baseV + movePts).toFixed(2), 'rgba(232,121,249,0.75)', 'VIX H');
+      drawKeyLine(+(baseV - movePts).toFixed(2), 'rgba(232,121,249,0.75)', 'VIX L');
     }
     if (state.zones.oi && state.oc) {
       drawKeyLine(state.oc.ceWall, 'rgba(244,63,94,0.8)', 'CE WALL');
@@ -2703,6 +2835,18 @@
   if (el.capInput) el.capInput.value = String(state.capital);
   if (el.riskPctInput) el.riskPctInput.value = String(state.riskPct);
   if (el.maxLossInput) el.maxLossInput.value = String(state.maxDailyLoss);
+  if (el.vixInput) {
+    el.vixInput.value = Number(state.vix || 14).toFixed(1);
+    el.vixInput.addEventListener('input', () => {
+      const v = Number(el.vixInput.value);
+      if (v >= 5 && v <= 80) {
+        state.vix = v;
+        state.vixLive = false;
+        savePrefs();
+        renderVixRange();
+      }
+    });
+  }
   if (el.todayOnlyBtn) el.todayOnlyBtn.textContent = state.todayOnly ? '📅 Today Only: ON' : '📅 All Days';
   if (el.sessionGuardBtn) el.sessionGuardBtn.textContent = state.sessionGuard ? 'Session Guard: ON' : 'Session Guard: OFF';
   if (el.swingSlBtn) el.swingSlBtn.textContent = state.swingSl ? 'Swing SL: ON' : 'Swing SL: OFF';
@@ -2737,6 +2881,86 @@
   });
   document.querySelectorAll('.tf-btn, .ctype-btn').forEach((b) => b.addEventListener('click', () => setTimeout(savePrefs, 0)));
 
+  if (el.retestBtn) {
+    const paintRetest = () => {
+      el.retestBtn.textContent = (state.retestEntry || state.strictAPlus) ? 'Retest Entry: ON' : 'Retest Entry: OFF';
+      el.retestBtn.className = (state.retestEntry || state.strictAPlus)
+        ? 'rounded-md border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-semibold text-cyan-200'
+        : 'rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300';
+    };
+    paintRetest();
+    el.retestBtn.addEventListener('click', () => {
+      state.retestEntry = !state.retestEntry;
+      paintRetest();
+      savePrefs(); state.seen = new Set(); checkAlerts(true); renderAll();
+    });
+    if (el.strictAPlusBtn) {
+      const paintStrictA = () => {
+        el.strictAPlusBtn.textContent = state.strictAPlus ? '🔥 Strict A+: ON' : '🔥 Strict A+: OFF';
+        el.strictAPlusBtn.className = state.strictAPlus
+          ? 'rounded-md border border-amber-400/60 bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-200'
+          : 'rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300';
+      };
+      paintStrictA();
+      el.strictAPlusBtn.addEventListener('click', () => {
+        state.strictAPlus = !state.strictAPlus;
+        if (state.strictAPlus) state.retestEntry = true;
+        paintStrictA();
+        paintRetest();
+        savePrefs(); state.seen = new Set(); checkAlerts(true); renderAll();
+      });
+    }
+  }
+
+  let journal = [];
+  try { journal = JSON.parse(localStorage.getItem(KEYS.journal) || '[]'); } catch (e) { journal = []; }
+  const saveJournal = () => { try { localStorage.setItem(KEYS.journal, JSON.stringify(journal)); } catch (e) {} };
+  const renderJournal = () => {
+    if (!el.jrList) return;
+    let total = 0;
+    for (const r of journal) total += Number(r.pnl) || 0;
+    if (el.jrTotalPill) {
+      const sg = total > 0 ? '+' : total < 0 ? '-' : '';
+      el.jrTotalPill.textContent = 'Total: ' + sg + '₹' + fmt(Math.abs(total), 0);
+      el.jrTotalPill.className = 'rounded-md border px-2 py-0.5 text-[11px] font-bold tabular-nums ' +
+        (total > 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : total < 0 ? 'border-rose-500/40 bg-rose-500/15 text-rose-300' : 'border-slate-700 bg-slate-900 text-slate-300');
+    }
+    if (!journal.length) {
+      el.jrList.innerHTML = '<div class="text-slate-500">Apna pehla real trade save karein — weekly mistakes track karne ke liye.</div>';
+      return;
+    }
+    el.jrList.innerHTML = journal.map((r, idx) => {
+      const p = Number(r.pnl) || 0;
+      return '<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/70 px-2.5 py-1.5">' +
+        '<div class="min-w-0 truncate"><strong class="text-white">' + r.strike + '</strong>' +
+        (r.note ? ' <span class="text-slate-400">• ' + r.note + '</span>' : '') +
+        ' <span class="text-[10px] text-slate-500">(' + r.time + ')</span></div>' +
+        '<div class="flex shrink-0 items-center gap-2">' +
+        '<span class="font-bold tabular-nums ' + (p >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (p >= 0 ? '+' : '-') + '₹' + fmt(Math.abs(p), 0) + '</span>' +
+        '<button type="button" data-del="' + idx + '" class="jr-del text-slate-500 hover:text-rose-400">✕</button></div></div>';
+    }).join('');
+    el.jrList.querySelectorAll('.jr-del').forEach((b) => b.addEventListener('click', () => {
+      journal.splice(Number(b.dataset.del), 1); saveJournal(); renderJournal();
+    }));
+  };
+  if (el.jrAddBtn) {
+    el.jrAddBtn.addEventListener('click', () => {
+      const strike = (el.jrStrike.value || '').trim();
+      const pnl = Number(el.jrPnl.value);
+      if (!strike || !isFinite(pnl)) { toast('Strike aur P&L ₹ bharein.', true); return; }
+      journal.unshift({ strike, pnl, note: (el.jrNote.value || '').trim(), time: istDateStr(0) + ' ' + istTime(Date.now()) });
+      el.jrStrike.value = ''; el.jrPnl.value = ''; el.jrNote.value = '';
+      saveJournal(); renderJournal(); toast('Trade Journal me save ho gaya!', false);
+    });
+  }
+  if (el.jrClearBtn) {
+    el.jrClearBtn.addEventListener('click', () => {
+      if (!journal.length) return;
+      journal = []; saveJournal(); renderJournal(); toast('Journal clear ho gaya.', false);
+    });
+  }
+  renderJournal();
+
   initDemo();
   renderAll();
   restartLoop();
@@ -2744,6 +2968,7 @@
 </script>
 </body>
 </html>
+
 
 
 
