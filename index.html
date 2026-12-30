@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kamal Terminal" />
 <link id="pwaManifest" rel="manifest" href="" />
-<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v12.1 Pro</title>
+<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.1 Pro</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,6 +25,7 @@
   @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.45;transform:scale(.85)} }
   .live-dot { animation:pulseDot 1.4s infinite ease-in-out; }
   .stat { border:1px solid #1e293b; background:rgba(2,6,23,.7); border-radius:.75rem; padding:.5rem .75rem; }
+  .preset-active { border-color:#3b82f6 !important; background:rgba(59,130,246,.22) !important; color:#bfdbfe !important; box-shadow:0 0 0 1px rgba(59,130,246,.35); }
 </style>
 </head>
 <body class="min-h-screen antialiased pb-10">
@@ -98,7 +99,7 @@
       <button type="button" data-index="SENSEX" class="idx-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition">SENSEX</button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v12.1 Pro</span>
+      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.1 Pro</span>
       <button type="button" id="hardRefreshBtn" title="Cache-busting reload" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800">↻ App</button>
       <span id="mktBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
         <span id="mktDot" class="h-2 w-2 rounded-full bg-slate-400"></span><span id="mktText">IST check...</span>
@@ -182,10 +183,23 @@
       </div>
     </div>
 
-    <!-- Range-Bound Market Filter Bar -->
+    <!-- 1-Tap Strategy Presets + Collapsible Advanced Filters -->
     <div class="stat mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="text-[11px] font-semibold text-amber-300">🛡 Range Filter:</span>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-semibold text-amber-300 mr-1">⚡ Preset:</span>
+        <button type="button" data-preset="SCALP" class="preset-btn rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-cyan-500/50">🎯 Scalp</button>
+        <button type="button" data-preset="BALANCED" class="preset-btn rounded-md border border-blue-500/50 bg-blue-500/20 px-2.5 py-1 text-[11px] font-semibold text-blue-200">⚖️ Balanced</button>
+        <button type="button" data-preset="SHARP" class="preset-btn rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-amber-400/50">🔥 Sharp A+</button>
+        <span id="presetActiveTag" class="ml-1 text-[10px] font-medium text-slate-400">Custom</span>
+      </div>
+      <span id="regimeStatusTxt" class="text-[11px] font-semibold text-slate-300">Regime: Checking...</span>
+    </div>
+    <details id="advFiltersWrap" class="stat mt-2 text-xs">
+      <summary class="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold text-slate-300">
+        <span>⚙️ Advanced Filters &amp; Guards</span>
+        <span id="advFilterCount" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-cyan-300">Tap to expand</span>
+      </summary>
+      <div class="mt-2.5 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-2.5">
         <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300">
           <span>ADX Min:</span>
           <input id="adxMinInput" type="number" min="10" max="50" step="1" value="15" class="w-12 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-center font-semibold text-amber-300 tabular-nums focus:outline-none" />
@@ -196,9 +210,15 @@
         <button type="button" id="swingSlBtn" class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">Swing SL: ON</button>
         <button type="button" id="retestBtn" class="rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">Retest Entry: OFF</button>
         <button type="button" id="strictAPlusBtn" class="rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">🔥 Strict A+: OFF</button>
+        <button type="button" id="antiExhBtn" class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">Anti-Exh: ON</button>
+        <button type="button" id="trapFltBtn" class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">Trap Filter: ON</button>
+        <button type="button" id="wickVolBtn" class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">Wick/Vol: ON</button>
+        <label class="inline-flex items-center gap-1 text-[11px] text-slate-300">
+          <span>Max/Day:</span>
+          <input id="maxTradesInput" type="number" min="0" max="10" step="1" value="3" title="0 = Unlimited" class="w-10 rounded border border-slate-700 bg-slate-950 px-1 py-0.5 text-center font-semibold text-cyan-300 tabular-nums focus:outline-none" />
+        </label>
       </div>
-      <span id="regimeStatusTxt" class="text-[11px] font-semibold text-slate-300">Regime: Checking...</span>
-    </div>
+    </details>
 
     <!-- Strike Picker & Risk/SL Calculator -->
     <div class="stat mt-2.5 grid grid-cols-1 gap-2.5 text-xs lg:grid-cols-2">
@@ -434,6 +454,7 @@
       </div>
     </div>
     <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div id="secWarnBox" class="mb-2 hidden rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] leading-snug text-amber-200"></div>
       <input id="upToken" type="password" autocomplete="off" placeholder="Upstox Access Token (ya Worker env)" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder-slate-500" />
       <input id="customKeyInput" type="text" autocomplete="off" placeholder="Optional Futures/Option Key (e.g. NSE_FO|53806)" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder-slate-500" />
       <input id="proxyUrl" type="url" autocomplete="off" placeholder="Cloudflare Worker URL (https://...workers.dev)" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder-slate-500" />
@@ -476,6 +497,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <h2 class="text-sm font-bold uppercase tracking-wide text-white">Signals &amp; Walk-Forward Backtest (70% IS / 30% OOS)</h2>
         <span id="dailyPnlPill" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-slate-300 tabular-nums">Aaj Net P&amp;L: ₹0</span>
+        <span id="liveWrPill" class="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-bold text-cyan-300 tabular-nums">Win Rate: --</span>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" id="exportCsvBtn" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700">⬇ Export CSV</button>
@@ -497,6 +519,13 @@
       <div class="stat"><div class="text-[11px] text-slate-400">Profit Factor</div><div id="stPF" class="text-xs font-bold text-white">--</div></div>
       <div class="stat"><div class="text-[11px] text-slate-400">Max Drawdown</div><div id="stDD" class="text-xs font-bold text-white">--</div></div>
       <div class="stat"><div class="text-[11px] text-slate-400">Max Loss Streak • Breakeven</div><div id="stStreak" class="text-xs font-bold text-white">--</div></div>
+    </div>
+    <div id="equityCurveBox" class="mb-3 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5">
+      <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span class="font-semibold text-slate-200">📈 Equity Curve (Cumulative R)</span>
+        <span id="eqSummaryTxt" class="tabular-nums text-slate-400">Net: -- • Avg: -- • Best/Worst: --</span>
+      </div>
+      <div id="eqSvgWrap" class="h-24 w-full"></div>
     </div>
     <p id="stNote" class="mb-3 text-[11px] text-slate-500"></p>
     <div class="overflow-x-auto">
@@ -538,7 +567,7 @@
   const state = {
     index: 'NIFTY', tf: 15, chartType: 'RENKO', brickSize: 0, todayOnly: true, mode: 'DEMO', playing: true,
     strict: true, mtf: true, trail: true, sound: true,
-    adxMin: 15, vwapBand: true, consolFilter: true, sessionGuard: false, swingSl: true, retestEntry: false, strictAPlus: false,
+    adxMin: 15, vwapBand: true, consolFilter: true, sessionGuard: false, swingSl: true, retestEntry: false, strictAPlus: false, antiExhaustion: true, trapFilter: true, wickVolFilter: true, maxTradesDay: 3,
     strikeOffset: 0, capital: 100000, riskPct: 1, maxDailyLoss: 1500, dailyStopped: false, vix: 14.0, vixLive: false, vixLastFetch: 0, lots: 1, qty: 75,
     signalFilter: 'ALL',
     zones: { resistance: true, decision: true, support: true, vwap: true, st: true, ema: true, vp: true, vol: true, levels: true, oi: true, tradeLines: true, vixLines: true, signals: true },
@@ -550,7 +579,7 @@
     alertLog: [],
     oc: { rows: [], lastFetch: 0, isLive: false, expiry: '', ceWall: 0, peWall: 0, maxPain: 0, pcr: 1 },
     upToken: '', customKey: '', proxyUrl: '', proxySecret: '', geminiKey: '', tgToken: '', tgChat: '', tgAuto: false,
-    seen: new Set(), sigStatus: new Map(), timer: null, hoverIdx: -1
+    seen: new Set(), sigStatus: new Map(), alerted1R: new Set(), timer: null, hoverIdx: -1
   };
 
   const $ = (id) => document.getElementById(id);
@@ -563,7 +592,7 @@
     trendBadge: $('trendBadge'), trendDot: $('trendDot'), trendTxt: $('trendTxt'),
     atmTxt: $('atmTxt'), mtfStatusTxt: $('mtfStatusTxt'), mtfBtn: $('mtfBtn'),
     filterTxt: $('filterTxt'), strictBtn: $('strictBtn'), trailTxt: $('trailTxt'), trailBtn: $('trailBtn'),
-    adxMinInput: $('adxMinInput'), vwapBandBtn: $('vwapBandBtn'), consolBtn: $('consolBtn'), sessionGuardBtn: $('sessionGuardBtn'), swingSlBtn: $('swingSlBtn'), retestBtn: $('retestBtn'), strictAPlusBtn: $('strictAPlusBtn'), thetaWarnTxt: $('thetaWarnTxt'), jrTotalPill: $('jrTotalPill'), jrStrike: $('jrStrike'), jrPnl: $('jrPnl'), jrNote: $('jrNote'), jrAddBtn: $('jrAddBtn'), jrClearBtn: $('jrClearBtn'), jrList: $('jrList'), regimeStatusTxt: $('regimeStatusTxt'),
+    adxMinInput: $('adxMinInput'), vwapBandBtn: $('vwapBandBtn'), consolBtn: $('consolBtn'), sessionGuardBtn: $('sessionGuardBtn'), swingSlBtn: $('swingSlBtn'), retestBtn: $('retestBtn'), strictAPlusBtn: $('strictAPlusBtn'), antiExhBtn: $('antiExhBtn'), trapFltBtn: $('trapFltBtn'), wickVolBtn: $('wickVolBtn'), maxTradesInput: $('maxTradesInput'), liveWrPill: $('liveWrPill'), eqSvgWrap: $('eqSvgWrap'), eqSummaryTxt: $('eqSummaryTxt'), secWarnBox: $('secWarnBox'), presetActiveTag: $('presetActiveTag'), advFilterCount: $('advFilterCount'), thetaWarnTxt: $('thetaWarnTxt'), jrTotalPill: $('jrTotalPill'), jrStrike: $('jrStrike'), jrPnl: $('jrPnl'), jrNote: $('jrNote'), jrAddBtn: $('jrAddBtn'), jrClearBtn: $('jrClearBtn'), jrList: $('jrList'), regimeStatusTxt: $('regimeStatusTxt'),
     pickedStrikeTxt: $('pickedStrikeTxt'), capInput: $('capInput'), riskPctInput: $('riskPctInput'), lotMinusBtn: $('lotMinusBtn'), lotPlusBtn: $('lotPlusBtn'), lotTxt: $('lotTxt'), qtyInput: $('qtyInput'), riskCalcTxt: $('riskCalcTxt'), dailyPnlPill: $('dailyPnlPill'), maxLossInput: $('maxLossInput'), copyPlanBtn: $('copyPlanBtn'), confBadge: $('confBadge'), chkTrend: $('chkTrend'), chkVwap: $('chkVwap'), chkAdx: $('chkAdx'), chkOi: $('chkOi'), chkTime: $('chkTime'), volBadge: $('volBadge'), stopTodayBadge: $('stopTodayBadge'), vixInput: $('vixInput'), vixSrcBadge: $('vixSrcBadge'), vixRegimeTxt: $('vixRegimeTxt'), vixRangeTxt: $('vixRangeTxt'),
     lastSigTxt: $('lastSigTxt'), blockerPill: $('blockerPill'), lastSigTime: $('lastSigTime'), sendTgBtn: $('sendTgBtn'), hardRefreshBtn: $('hardRefreshBtn'),
     chartWrap: $('chartWrap'), canvas: $('canvas'), hoverTip: $('hoverTip'),
@@ -869,7 +898,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '12.0.0';
+  const APP_VERSION = '13.1.0';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -1010,6 +1039,61 @@
     return dirs[ans];
   }
 
+  function nearLevelTrap(dir, price, atrVal, lv) {
+    if (!state.trapFilter || !lv) return false;
+    const pad = Math.max(atrVal * 0.35, 1);
+    if (dir === 1) {
+      if (lv.pdh && price < lv.pdh && (lv.pdh - price) <= pad) return true;
+      if (lv.orbHigh && price < lv.orbHigh && (lv.orbHigh - price) <= pad) return true;
+    } else {
+      if (lv.pdl && price > lv.pdl && (price - lv.pdl) <= pad) return true;
+      if (lv.orbLow && price > lv.orbLow && (price - lv.orbLow) <= pad) return true;
+    }
+    return false;
+  }
+
+  function passesWickVol(cs, i, dir) {
+    if (!state.wickVolFilter) return true;
+    const bar = cs[i];
+    const rng = Math.max(bar.h - bar.l, 0.01);
+    const oppWick = dir === 1 ? (bar.h - Math.max(bar.o, bar.c)) : (Math.min(bar.o, bar.c) - bar.l);
+    if (oppWick > rng * 0.35) return false;
+    if (bar.v && bar.v > 0 && i >= 5) {
+      let sum = 0, cnt = 0;
+      for (let j = Math.max(0, i - 10); j < i; j++) {
+        if (cs[j].v && cs[j].v > 0) { sum += cs[j].v; cnt++; }
+      }
+      if (cnt >= 3 && bar.v < (sum / cnt) * 0.85) return false;
+    }
+    return true;
+  }
+
+  function checkHit1R(sig, raw1m, startMs, fallbackFuture) {
+    const risk = Math.abs(sig.entry - sig.sl);
+    if (!risk) return false;
+    const oneR = sig.type === 'BUY' ? sig.entry + risk : sig.entry - risk;
+    let bars = fallbackFuture || [];
+    if (Array.isArray(raw1m) && raw1m.length > 0) {
+      let lo = 0, hi = raw1m.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (raw1m[mid].t < startMs) lo = mid + 1;
+        else hi = mid;
+      }
+      if (lo < raw1m.length) bars = raw1m.slice(lo);
+    }
+    for (const c of bars) {
+      if (sig.type === 'BUY') {
+        if (c.l <= sig.sl) return false;
+        if (c.h >= oneR) return true;
+      } else {
+        if (c.h >= sig.sl) return false;
+        if (c.l <= oneR) return true;
+      }
+    }
+    return false;
+  }
+
   function evalStatus1m(sig, raw1m, startMs, fallbackFuture) {
     if (Array.isArray(raw1m) && raw1m.length > 0) {
       let lo = 0, hi = raw1m.length;
@@ -1052,10 +1136,12 @@
     const r = rsiArr(closes), a = atrArr(cs);
     const adxReq = state.adxMin;
     const out = [];
-    let lastIdx = -99, lastSigDay = null, lastSigDir = 0, lastWasSl = false, lastEntry = 0, lastSlDir = 0, reentryUsed = false;
+    const lvls = getKeyLevels(raw1m || cs);
+    let lastIdx = -99, lastSigDay = null, lastSigDir = 0, lastWasSl = false, lastEntry = 0, lastSlDir = 0, reentryUsed = false, dayTrades = 0;
     for (let i = 10; i < cs.length; i++) {
       const curDay = dayKey(cs[i].t);
-      if (curDay !== lastSigDay) lastSigDir = 0;
+      if (curDay !== lastSigDay) { lastSigDir = 0; lastWasSl = false; reentryUsed = false; dayTrades = 0; }
+      if (state.maxTradesDay > 0 && dayTrades >= state.maxTradesDay) continue;
 
       const cd = f[i] - s[i];
       if ((cd > 0 && lastSigDir === -1) || (cd < 0 && lastSigDir === 1)) {
@@ -1095,6 +1181,9 @@
       const isReentry = (buy && canReBuy) || (sell && canReSell);
       const type = buy ? 'BUY' : 'SELL';
       const dir = buy ? 1 : -1;
+      if (state.antiExhaustion && Math.abs(c - s[i]) > Math.max(a[i] || 1, 1) * 1.8) continue;
+      if (nearLevelTrap(dir, c, a[i] || 1, lvls)) continue;
+      if (!passesWickVol(cs, i, dir)) continue;
       let rawSlPts = a[i] * meta.slMult;
       if (state.swingSl) {
         let swingExtreme = dir === 1 ? cs[i].l : cs[i].h;
@@ -1116,11 +1205,14 @@
         t2: +(c + dir * slPts * meta.rrT2).toFixed(2),
         status: 'OPEN'
       };
-      sig.status = evalStatus1m(sig, raw1m, cs[i].t + Math.max(0, state.tf - 1) * 60000, cs.slice(i + 1));
+      const evalStart = cs[i].t + Math.max(0, state.tf - 1) * 60000;
+      sig.status = evalStatus1m(sig, raw1m, evalStart, cs.slice(i + 1));
+      sig.hit1R = checkHit1R(sig, raw1m, evalStart, cs.slice(i + 1));
       lastWasSl = sig.status === 'SL HIT';
       lastEntry = c;
       lastSlDir = dir;
       reentryUsed = isReentry;
+      dayTrades++;
       out.push(sig);
       lastIdx = i;
       lastSigDay = curDay;
@@ -1194,12 +1286,14 @@
     const atr = atrArr(cs, 14);
     const adxReq = state.adxMin;
     const out = [];
-    let lastSigDay = null, lastSigDir = 0;
+    const lvls = getKeyLevels(raw1m || cs);
+    let lastSigDay = null, lastSigDir = 0, dayTrades = 0;
     for (let i = 1; i < bricks.length; i++) {
       const prev = bricks[i - 1], cur = bricks[i];
       const curDay = dayKey(cur.t);
       // Reset leg tracking on a new trading day so fresh day-open trends can trigger
-      if (curDay !== lastSigDay) lastSigDir = 0;
+      if (curDay !== lastSigDay) { lastSigDir = 0; dayTrades = 0; }
+      if (state.maxTradesDay > 0 && dayTrades >= state.maxTradesDay) continue;
       // Only fire when we haven't already signaled this direction in the current leg
       if (cur.dir === lastSigDir) continue;
       // Require at least 2 bricks in the same direction OR a reversal brick
@@ -1221,6 +1315,7 @@
       lastSigDay = curDay;
       lastSigDir = cur.dir;
 
+      if (nearLevelTrap(cur.dir, cur.c, curAtr, lvls)) continue;
       const type = cur.dir === 1 ? 'BUY' : 'SELL';
       const dir = cur.dir;
       const sigScore = calcSigScore(dir, adx[cIdx], mtfOk, true, true, cur.c, null);
@@ -1235,17 +1330,19 @@
         status: 'OPEN'
       };
       sig.status = evalStatus1m(sig, raw1m, cur.t + 60000, bricks.slice(i + 1));
+      sig.hit1R = checkHit1R(sig, raw1m, cur.t + 60000, bricks.slice(i + 1));
+      dayTrades++;
       out.push(sig);
     }
     return out.reverse();
   }
 
-  let memo = { key: null, cs: [], vw: [], st: [], adx: [], d1: 1, d5: 1, d15: 1, sigs: [], renko: { bricks: [], brickSize: 10 }, renkoVw: [], consolidating: false };
+  let memo = { key: null, cs: [], vw: [], st: [], adx: [], atr: [], d1: 1, d5: 1, d15: 1, sigs: [], renko: { bricks: [], brickSize: 10 }, renkoVw: [], consolidating: false };
   function snapshot() {
     const k = state.index, arr = state.data[k].c1;
     const last = arr[arr.length - 1];
     const key = [k, state.tf, state.chartType, state.brickSize, state.strict, state.mtf, state.trail,
-      state.adxMin, state.vwapBand, state.consolFilter, state.sessionGuard, state.swingSl, state.retestEntry, state.strictAPlus, arr.length,
+      state.adxMin, state.vwapBand, state.consolFilter, state.sessionGuard, state.swingSl, state.retestEntry, state.strictAPlus, state.antiExhaustion, state.trapFilter, state.wickVolFilter, state.maxTradesDay, arr.length,
       last ? last.t : 0, last ? last.c : 0, last ? last.h : 0, last ? last.l : 0].join('|');
     if (key !== memo.key) {
       const cs = aggregate(arr, state.tf);
@@ -1262,7 +1359,7 @@
         ? buildRenkoSignals(renko.bricks, renko.brickSize, cs, vw, adx, m1, m5, m15, META[k], arr)
         : buildSignals(cs, vw, st, adx, m1, m5, m15, META[k], arr);
       const consolidating = cs.length > 8 ? isConsolidatingAt(cs, atr, cs.length - 1) : false;
-      memo = { key, cs, vw, st, adx, d1: m1.latestDir, d5: m5.latestDir, d15: m15.latestDir, renko, renkoVw, sigs, consolidating };
+      memo = { key, cs, vw, st, adx, atr, d1: m1.latestDir, d5: m5.latestDir, d15: m15.latestDir, renko, renkoVw, sigs, consolidating };
     }
     return memo;
   }
@@ -1286,23 +1383,91 @@
     return { isRenko, series, off, view: series.slice(off), todayK: dayKey(series[series.length - 1].t) };
   }
 
-  function calcStatsSubset(sigs, meta) {
-    const closed = sigs.filter((s) => s.status !== 'OPEN' && s.status !== 'T1 HIT').sort((a, b) => a.t - b.t);
-    const winR = meta.rrT2 || (meta.t2Mult / meta.slMult);
-    let wins = 0, losses = 0, bes = 0, peak = 0, cum = 0, dd = 0, streak = 0, maxStreak = 0;
-    for (const s of closed) {
-      const r = s.status === 'T2 HIT' ? winR : s.status === 'BE HIT' ? 0 : -1;
-      if (r > 0) wins++; else if (r < 0) losses++; else bes++;
-      cum += r; peak = Math.max(peak, cum); dd = Math.max(dd, peak - cum);
-      streak = r < 0 ? streak + 1 : 0; maxStreak = Math.max(maxStreak, streak);
+  const KamalPresets = {
+    SCALP:    { label: '🎯 Scalp',    tf: 5,  adxMin: 15, strictAPlus: false, retestEntry: false, sessionGuard: false, antiExhaustion: true, trapFilter: true, wickVolFilter: true, maxTradesDay: 5 },
+    BALANCED: { label: '⚖️ Balanced', tf: 15, adxMin: 18, strictAPlus: false, retestEntry: true,  sessionGuard: true,  antiExhaustion: true, trapFilter: true, wickVolFilter: true, maxTradesDay: 3 },
+    SHARP:    { label: '🔥 Sharp A+', tf: 15, adxMin: 22, strictAPlus: true,  retestEntry: true,  sessionGuard: true,  antiExhaustion: true, trapFilter: true, wickVolFilter: true, maxTradesDay: 2 }
+  };
+
+  const KamalRisk = {
+    calcStats(sigs, meta) {
+      const closed = sigs.filter((s) => s.status !== 'OPEN' && s.status !== 'T1 HIT').sort((a, b) => a.t - b.t);
+      const winR = meta.rrT2 || (meta.t2Mult / meta.slMult);
+      let wins = 0, losses = 0, bes = 0, peak = 0, cum = 0, dd = 0, streak = 0, maxStreak = 0;
+      let bestR = 0, worstR = 0;
+      const equity = [0];
+      for (const s of closed) {
+        const r = s.status === 'T2 HIT' ? winR : s.status === 'BE HIT' ? 0 : -1;
+        if (r > 0) wins++; else if (r < 0) losses++; else bes++;
+        if (r > bestR) bestR = r;
+        if (r < worstR) worstR = r;
+        cum = +(cum + r).toFixed(2);
+        equity.push(cum);
+        peak = Math.max(peak, cum); dd = Math.max(dd, peak - cum);
+        streak = r < 0 ? streak + 1 : 0; maxStreak = Math.max(maxStreak, streak);
+      }
+      const n = closed.length;
+      return {
+        n, wins, losses, bes, wr: n ? wins / n : 0, winR,
+        netR: cum, avgR: n ? cum / n : null, bestR, worstR, equity,
+        expectancy: n ? (wins * winR - losses) / n : null,
+        profitFactor: losses ? (wins * winR) / losses : (wins ? Infinity : null),
+        maxDD: dd, maxStreak, breakeven: 1 / (1 + winR)
+      };
+    },
+    renderEquity(bt) {
+      if (!el.eqSvgWrap) return;
+      if (!bt || !bt.n) {
+        if (el.eqSummaryTxt) el.eqSummaryTxt.textContent = 'Closed trades aane par equity curve banega';
+        el.eqSvgWrap.innerHTML = '<div class="flex h-full items-center justify-center text-[11px] text-slate-500">Abhi koi closed trade nahi hai.</div>';
+        return;
+      }
+      const netCls = bt.netR >= 0 ? 'text-emerald-300' : 'text-rose-300';
+      if (el.eqSummaryTxt) {
+        el.eqSummaryTxt.innerHTML = 'Net: <strong class="' + netCls + '">' + (bt.netR >= 0 ? '+' : '') + bt.netR.toFixed(1) + 'R</strong> • Avg: ' + (bt.avgR >= 0 ? '+' : '') + bt.avgR.toFixed(2) + 'R • DD: ' + bt.maxDD.toFixed(1) + 'R';
+      }
+      const pts = bt.equity;
+      const W = 600, H = 96, pad = 8;
+      const minV = Math.min(0, ...pts), maxV = Math.max(0.5, ...pts);
+      const span = Math.max(maxV - minV, 0.5);
+      const xOf = (i) => pad + (i / Math.max(1, pts.length - 1)) * (W - pad * 2);
+      const yOf = (v) => H - pad - ((v - minV) / span) * (H - pad * 2);
+      const pathD = pts.map((v, i) => (i === 0 ? 'M' : 'L') + xOf(i).toFixed(1) + ',' + yOf(v).toFixed(1)).join(' ');
+      const areaD = pathD + ' L' + xOf(pts.length - 1).toFixed(1) + ',' + yOf(0).toFixed(1) + ' L' + xOf(0).toFixed(1) + ',' + yOf(0).toFixed(1) + ' Z';
+      const stroke = bt.netR >= 0 ? '#34d399' : '#fb7185';
+      const fill = bt.netR >= 0 ? 'rgba(52,211,153,0.16)' : 'rgba(251,113,133,0.16)';
+      const lastX = xOf(pts.length - 1).toFixed(1), lastY = yOf(pts[pts.length - 1]).toFixed(1);
+      el.eqSvgWrap.innerHTML =
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" class="h-full w-full">' +
+        '<line x1="' + pad + '" y1="' + yOf(0).toFixed(1) + '" x2="' + (W - pad) + '" y2="' + yOf(0).toFixed(1) + '" stroke="rgba(148,163,184,0.35)" stroke-dasharray="4 4" />' +
+        '<path d="' + areaD + '" fill="' + fill + '" />' +
+        '<path d="' + pathD + '" fill="none" stroke="' + stroke + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />' +
+        '<circle cx="' + lastX + '" cy="' + lastY + '" r="3.5" fill="' + stroke + '" />' +
+        '</svg>';
     }
-    const n = closed.length;
-    return {
-      n, wins, losses, bes, wr: n ? wins / n : 0, winR,
-      expectancy: n ? (wins * winR - losses) / n : null,
-      profitFactor: losses ? (wins * winR) / losses : (wins ? Infinity : null),
-      maxDD: dd, maxStreak, breakeven: 1 / (1 + winR)
-    };
+  };
+
+  const KamalSecurity = {
+    audit() {
+      if (!el.secWarnBox) return;
+      const hasProxy = !!(state.proxyUrl && state.proxyUrl.trim());
+      const hasClientKeys = !!(state.upToken || state.geminiKey || state.tgToken);
+      if (hasClientKeys && !hasProxy) {
+        el.secWarnBox.classList.remove('hidden');
+        el.secWarnBox.className = 'mb-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] leading-snug text-amber-200';
+        el.secWarnBox.innerHTML = '<strong>⚠ Security Notice:</strong> API keys/tokens abhi browser <code>localStorage</code> mein direct saved hain. Shared ya public device par ye unsafe hai — production use ke liye keys ko <strong>Cloudflare Worker proxy</strong> (env secrets) mein shift karein.';
+      } else if (hasProxy) {
+        el.secWarnBox.classList.remove('hidden');
+        el.secWarnBox.className = 'mb-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2 text-[11px] leading-snug text-emerald-200';
+        el.secWarnBox.innerHTML = '<strong>🔒 Proxy Active:</strong> Cloudflare Worker proxy configured hai — direct browser token exposure kam hota hai.';
+      } else {
+        el.secWarnBox.classList.add('hidden');
+      }
+    }
+  };
+
+  function calcStatsSubset(sigs, meta) {
+    return KamalRisk.calcStats(sigs, meta);
   }
 
   function checkAlerts(silent) {
@@ -1320,6 +1485,14 @@
         if (!silent && s.i >= totalBars - 3) announce(s);
       } else if (!silent && prevSt && prevSt !== s.status && s.status !== 'OPEN' && dayKey(s.t) === todayK) {
         announceStatus(s, s.status);
+      } else if (!silent && s.status === 'OPEN' && s.hit1R && dayKey(s.t) === todayK && !state.alerted1R.has(key)) {
+        state.alerted1R.add(key);
+        const m = META[state.index];
+        const msg = m.title + ' ' + s.type + ' → 1R HIT! SL ko Entry (' + fmt(s.entry) + ') par shift karein (Risk-Free).';
+        beep('BUY');
+        logAlert('HIT', msg);
+        toast(msg, false);
+        if (state.tgAuto && !state.dailyStopped) sendTelegram(msg, true);
       }
     }
   }
@@ -1327,9 +1500,11 @@
   function announce(s) {
     const meta = META[state.index];
     const optPick = pickOptionStrike(s.entry, s.type);
+    const optEst = estOptLevels(optPick, s);
+    const estLine = optEst ? ('\nEst. Opt SL: ₹' + fmt(optEst.optSl, 1) + ' | T1: ₹' + fmt(optEst.optT1, 1) + ' (Δ~' + optEst.delta.toFixed(2) + ')') : '';
     const txt = meta.title + ' (' + state.tf + 'm ' + state.chartType + ') ' + (s.type === 'BUY' ? '▲ BUY' : '▼ SELL') +
       ' [' + (s.score || 75) + '%]' +
-      '\nOption: ' + fmt(optPick.picked, 0) + ' ' + optPick.optType + (optPick.optLtp !== null ? ' @ LTP ₹' + fmt(optPick.optLtp, 2) : '') +
+      '\nOption: ' + fmt(optPick.picked, 0) + ' ' + optPick.optType + (optPick.optLtp !== null ? ' @ LTP ₹' + fmt(optPick.optLtp, 2) : '') + estLine +
       '\nEntry: ' + fmt(s.entry) + ' | SL: ' + fmt(s.sl) + ' (~₹' + fmt(slRupees(s), 0) + ' @ Qty ' + state.qty + ')\nT1: ' + fmt(s.t1) + ' | T2: ' + fmt(s.t2);
     beep(s.type);
     logAlert(s.type, meta.title + ' ' + s.type + ' (' + (s.score || 75) + '%) @ ' + fmt(s.entry) + ' (T1 ' + fmt(s.t1, 0) + ')');
@@ -1545,6 +1720,20 @@
     return { picked, optType, isCall, optLtp };
   }
 
+  function estOptLevels(optPick, sig) {
+    if (!optPick || optPick.optLtp === null || !sig) return null;
+    const isItm = optPick.isCall ? state.strikeOffset < 0 : state.strikeOffset > 0;
+    const isOtm = optPick.isCall ? state.strikeOffset > 0 : state.strikeOffset < 0;
+    const delta = isItm ? 0.65 : isOtm ? 0.35 : 0.50;
+    const slPts = Math.abs(sig.entry - sig.sl) * delta;
+    const t1Pts = Math.abs(sig.t1 - sig.entry) * delta;
+    return {
+      delta,
+      optSl: Math.max(1, optPick.optLtp - slPts),
+      optT1: optPick.optLtp + t1Pts
+    };
+  }
+
   function ptsToRupees(spotPts) {
     const estOptPts = Math.max(0.5, Math.abs(spotPts) * 0.5);
     return Math.round(estOptPts * Math.max(1, Number(state.qty) || 1));
@@ -1623,7 +1812,7 @@
       localStorage.setItem(KEYS.prefs, JSON.stringify({
         tf: state.tf, chartType: state.chartType, todayOnly: state.todayOnly,
         adxMin: state.adxMin, vwapBand: state.vwapBand, consolFilter: state.consolFilter,
-        sessionGuard: state.sessionGuard, swingSl: state.swingSl, retestEntry: state.retestEntry, strictAPlus: state.strictAPlus,
+        sessionGuard: state.sessionGuard, swingSl: state.swingSl, retestEntry: state.retestEntry, strictAPlus: state.strictAPlus, antiExhaustion: state.antiExhaustion, trapFilter: state.trapFilter, wickVolFilter: state.wickVolFilter, maxTradesDay: state.maxTradesDay,
         capital: state.capital, riskPct: state.riskPct, maxDailyLoss: state.maxDailyLoss, vix: state.vix
       }));
     } catch (e) {}
@@ -1643,6 +1832,10 @@
       if (typeof p.swingSl === 'boolean') state.swingSl = p.swingSl;
       if (typeof p.retestEntry === 'boolean') state.retestEntry = p.retestEntry;
       if (typeof p.strictAPlus === 'boolean') state.strictAPlus = p.strictAPlus;
+      if (typeof p.antiExhaustion === 'boolean') state.antiExhaustion = p.antiExhaustion;
+      if (typeof p.trapFilter === 'boolean') state.trapFilter = p.trapFilter;
+      if (typeof p.wickVolFilter === 'boolean') state.wickVolFilter = p.wickVolFilter;
+      if (typeof p.maxTradesDay === 'number' && p.maxTradesDay >= 0 && p.maxTradesDay <= 10) state.maxTradesDay = Math.floor(p.maxTradesDay);
       if (typeof p.capital === 'number' && p.capital > 0) state.capital = p.capital;
       if (typeof p.riskPct === 'number' && p.riskPct > 0) state.riskPct = p.riskPct;
       if (typeof p.maxDailyLoss === 'number' && p.maxDailyLoss >= 200) state.maxDailyLoss = p.maxDailyLoss;
@@ -1655,7 +1848,7 @@
     const { cs, vw, adx, d5, d15 } = snap;
     if (!cs.length) return;
     const last = cs[cs.length - 1];
-    const atr = atrArr(cs, 14);
+    const atr = (snap.atr && snap.atr.length) ? snap.atr : atrArr(cs, 14);
     const curAtr = Math.max(atr[atr.length - 1] || 1, 1);
     const curRng = Math.max(last.h - last.l, 0);
     const ratio = curRng / curAtr;
@@ -1860,7 +2053,8 @@
       const optPick = pickOptionStrike(sig.entry, sig.type);
       const optCls = optPick.isCall ? 'text-emerald-300' : 'text-rose-300';
       const optSrcTag = state.oc && state.oc.isLive ? 'LIVE' : 'Est.';
-      const optLtpTxt = optPick.optLtp !== null ? ' <span class="text-cyan-300 font-semibold">(' + optSrcTag + ' LTP ₹' + fmt(optPick.optLtp, 2) + ')</span>' : '';
+      const optEst = estOptLevels(optPick, sig);
+      const optLtpTxt = optPick.optLtp !== null ? ' <span class="text-cyan-300 font-semibold">(' + optSrcTag + ' LTP ₹' + fmt(optPick.optLtp, 2) + (optEst ? ' | Opt SL ₹' + fmt(optEst.optSl, 0) + ' • T1 ₹' + fmt(optEst.optT1, 0) : '') + ')</span>' : '';
       el.lastSigTxt.innerHTML = '<span class="' + (buy ? 'text-emerald-400' : 'text-rose-400') + '">' +
         (sig.reentry ? '🔄 RE-' : (buy ? '▲ ' : '▼ ')) + (buy ? 'BUY' : 'SELL') + '</span> <span class="' + scCls + ' text-[11px]">[' + (sc >= 85 ? '🔥 ' : '') + sc + '%]</span> @ ' + fmt(sig.entry) +
         ' → <strong class="' + optCls + '">' + fmt(optPick.picked, 0) + ' ' + optPick.optType + '</strong>' + optLtpTxt +
@@ -2183,11 +2377,18 @@
     el.stHits.textContent = btAll.wins + ' / ' + btAll.losses + ' / ' + btAll.bes;
     el.stIsWr.textContent = btIs.n ? Math.round(btIs.wr * 100) + '% (' + btIs.n + ')' : '--';
     el.stOosWr.textContent = btOos.n ? Math.round(btOos.wr * 100) + '% (' + btOos.n + ')' : '--';
+    if (el.liveWrPill) {
+      const wrPct = btAll.n ? Math.round(btAll.wr * 100) : null;
+      el.liveWrPill.textContent = wrPct !== null ? ('Win Rate: ' + wrPct + '% (' + btAll.wins + 'W/' + btAll.losses + 'L)') : 'Win Rate: --';
+      el.liveWrPill.className = 'rounded-md border px-2 py-0.5 text-[11px] font-bold tabular-nums ' +
+        (wrPct === null ? 'border-slate-700 bg-slate-900 text-slate-400' : wrPct >= 50 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-amber-500/40 bg-amber-500/15 text-amber-300');
+    }
     el.stExp.textContent = btAll.expectancy === null ? '--' : (btAll.expectancy >= 0 ? '+' : '') + btAll.expectancy.toFixed(2) + 'R';
     el.stExp.className = 'text-xs font-bold ' + (btAll.expectancy === null ? 'text-white' : btAll.expectancy >= 0 ? 'text-emerald-400' : 'text-rose-400');
     el.stPF.textContent = btAll.profitFactor === null ? '--' : btAll.profitFactor === Infinity ? '∞' : btAll.profitFactor.toFixed(2);
     el.stDD.textContent = btAll.n ? btAll.maxDD.toFixed(1) + 'R' : '--';
     el.stStreak.textContent = btAll.n ? btAll.maxStreak + ' • ' + Math.round(btAll.breakeven * 100) + '%' : '--';
+    KamalRisk.renderEquity(btAll);
 
     el.stNote.textContent = btAll.n < 30
       ? 'Sample chhota hai (closed: ' + btAll.n + '). 30+ closed signals ke baad hi accuracy par bharosa karein. Breakeven WR = ' + Math.round(btAll.breakeven * 100) + '%.'
@@ -2410,13 +2611,30 @@
   function renderScannerStrip() {
     const cards = document.querySelectorAll('.scan-card');
     if (!cards.length) return;
+    let bestKey = null, bestScore = -1;
+    const stats = {};
+    cards.forEach((btn) => {
+      const k = btn.dataset.scan;
+      const arr = state.data[k].c1;
+      if (!arr || arr.length < 15) return;
+      const cs = aggregate(arr, state.tf);
+      if (cs.length < 15) return;
+      const adx = adxArr(cs, 14);
+      const adxNow = adx[adx.length - 1] || 0;
+      const f = ema(cs.map((c) => c.c), 4), s = ema(cs.map((c) => c.c), 9);
+      const gap = Math.abs(f[f.length - 1] - s[s.length - 1]) / Math.max(cs[cs.length - 1].c, 1) * 1000;
+      const sc = adxNow + gap * 10;
+      stats[k] = { bull: f[f.length - 1] >= s[s.length - 1], adxNow, sc };
+      if (sc > bestScore && adxNow >= state.adxMin) { bestScore = sc; bestKey = k; }
+    });
     cards.forEach((btn) => {
       const k = btn.dataset.scan;
       const meta = META[k];
       const arr = state.data[k].c1;
       const isCur = state.index === k;
+      const isBest = bestKey === k;
       btn.className = 'scan-card glass-card rounded-xl px-2.5 py-2 text-left transition ' +
-        (isCur ? 'border-blue-500/70 bg-blue-500/10' : 'hover:border-slate-600');
+        (isCur ? 'border-blue-500/70 bg-blue-500/10' : isBest ? 'border-amber-400/60 bg-amber-500/5' : 'hover:border-slate-600');
       if (!arr.length) {
         btn.innerHTML = '<div class="text-[10px] font-bold text-slate-400">' + meta.title + '</div><div class="text-[11px] text-slate-500">--</div>';
         return;
@@ -2425,16 +2643,13 @@
       const prev = prevDayClose(arr) || arr[0].o;
       const diff = last.c - prev, pct = prev ? (diff / prev) * 100 : 0;
       const up = diff >= 0;
-      const cs = aggregate(arr, state.tf);
-      let sigTag = '<span class="text-slate-400">WAIT</span>';
-      if (cs.length >= 12) {
-        const f = ema(cs.map((c) => c.c), 4), s = ema(cs.map((c) => c.c), 9);
-        const bull = f[f.length - 1] >= s[s.length - 1];
-        sigTag = bull ? '<span class="text-emerald-400">▲ BULL</span>' : '<span class="text-rose-400">▼ BEAR</span>';
-      }
+      const stInfo = stats[k];
+      const sigTag = !stInfo ? '<span class="text-slate-400">WAIT</span>'
+        : stInfo.bull ? '<span class="text-emerald-400">▲ BULL</span>' : '<span class="text-rose-400">▼ BEAR</span>';
+      const bestTag = isBest ? ' <span class="rounded bg-amber-500/20 px-1 text-[9px] font-bold text-amber-300">⭐ BEST</span>' : '';
       btn.innerHTML =
         '<div class="flex items-center justify-between gap-1 text-[10px] font-bold">' +
-        '<span class="truncate ' + (isCur ? 'text-blue-300' : 'text-slate-300') + '">' + meta.title.replace(' 50', '') + '</span>' +
+        '<span class="truncate ' + (isCur ? 'text-blue-300' : 'text-slate-300') + '">' + meta.title.replace(' 50', '') + bestTag + '</span>' +
         sigTag + '</div>' +
         '<div class="mt-0.5 flex items-baseline justify-between gap-1 tabular-nums">' +
         '<span class="text-xs font-bold text-white">' + fmt(last.c, 0) + '</span>' +
@@ -2442,7 +2657,9 @@
     });
   }
 
-  function renderAll() {
+  let _rafRenderId = 0;
+  function _renderAllNow() {
+    _rafRenderId = 0;
     renderMarket();
     renderScannerStrip();
     renderOptionChain();
@@ -2450,7 +2667,16 @@
     renderAlertLog();
     renderChart();
     renderTable();
+    KamalSecurity.audit();
+    if (el.advFilterCount) {
+      const active = [state.vwapBand, state.consolFilter, state.sessionGuard, state.swingSl, state.retestEntry, state.strictAPlus, state.antiExhaustion, state.trapFilter, state.wickVolFilter].filter(Boolean).length;
+      el.advFilterCount.textContent = active + ' active';
+    }
     if (!state.geminiKey && !(state.proxyUrl && state.proxySecret)) el.aiBox.innerHTML = localInsight();
+  }
+  function renderAll() {
+    if (_rafRenderId) return;
+    _rafRenderId = requestAnimationFrame(_renderAllNow);
   }
 
   function restartLoop() {
@@ -2911,6 +3137,74 @@
       });
     }
   }
+  const wireToggleBtn = (btn, key, label, onCls) => {
+    if (!btn) return;
+    const paint = () => {
+      btn.textContent = label + (state[key] ? ': ON' : ': OFF');
+      btn.className = state[key]
+        ? 'rounded-md border px-2 py-0.5 text-[11px] font-semibold ' + onCls
+        : 'rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300';
+    };
+    paint();
+    btn.addEventListener('click', () => {
+      state[key] = !state[key];
+      paint();
+      savePrefs(); state.seen = new Set(); checkAlerts(true); renderAll();
+    });
+  };
+  wireToggleBtn(el.antiExhBtn, 'antiExhaustion', 'Anti-Exh', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200');
+  wireToggleBtn(el.trapFltBtn, 'trapFilter', 'Trap Filter', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200');
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.preset;
+      const p = KamalPresets[name];
+      if (!p) return;
+      state.tf = p.tf;
+      state.adxMin = p.adxMin;
+      state.strictAPlus = p.strictAPlus;
+      state.retestEntry = p.retestEntry;
+      state.sessionGuard = p.sessionGuard;
+      state.antiExhaustion = p.antiExhaustion;
+      state.trapFilter = p.trapFilter;
+      state.wickVolFilter = p.wickVolFilter;
+      state.maxTradesDay = p.maxTradesDay;
+      if (el.adxMinInput) el.adxMinInput.value = String(p.adxMin);
+      if (el.maxTradesInput) el.maxTradesInput.value = String(p.maxTradesDay);
+      if (el.presetActiveTag) el.presetActiveTag.textContent = p.label + ' active';
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        const on = b.dataset.preset === name;
+        b.className = on
+          ? 'preset-btn rounded-md border border-blue-500/60 bg-blue-500/20 px-2.5 py-1 text-[11px] font-semibold text-blue-200 preset-active'
+          : 'preset-btn rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-slate-500';
+      });
+      document.querySelectorAll('.tf-btn').forEach((b) => {
+        b.classList.toggle('on', Number(b.dataset.tf) === p.tf);
+      });
+      const syncBtn = (id, flag, label, onCls) => {
+        const n = $(id); if (!n) return;
+        n.textContent = label + (flag ? ': ON' : ': OFF');
+        n.className = flag ? 'rounded-md border px-2 py-0.5 text-[11px] font-semibold ' + onCls : 'rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300';
+      };
+      syncBtn('strictAPlusBtn', state.strictAPlus, '🔥 Strict A+', 'border-amber-400/60 bg-amber-500/20 text-amber-200');
+      syncBtn('retestBtn', state.retestEntry, 'Retest Entry', 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200');
+      syncBtn('sessionGuardBtn', state.sessionGuard, 'Session Guard', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200');
+      syncBtn('antiExhBtn', state.antiExhaustion, 'Anti-Exh', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200');
+      syncBtn('trapFltBtn', state.trapFilter, 'Trap Filter', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200');
+      syncBtn('wickVolBtn', state.wickVolFilter, 'Wick/Vol', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200');
+      savePrefs(); state.seen = new Set(); checkAlerts(true); renderAll();
+      toast('Preset applied: ' + p.label, false);
+    });
+  });
+  wireToggleBtn(el.wickVolBtn, 'wickVolFilter', 'Wick/Vol', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200');
+  if (el.maxTradesInput) {
+    el.maxTradesInput.value = String(state.maxTradesDay);
+    el.maxTradesInput.addEventListener('change', () => {
+      const v = Math.max(0, Math.min(10, Math.floor(Number(el.maxTradesInput.value) || 0)));
+      state.maxTradesDay = v;
+      el.maxTradesInput.value = String(v);
+      savePrefs(); state.seen = new Set(); checkAlerts(true); renderAll();
+    });
+  }
 
   let journal = [];
   try { journal = JSON.parse(localStorage.getItem(KEYS.journal) || '[]'); } catch (e) { journal = []; }
@@ -2968,6 +3262,7 @@
 </script>
 </body>
 </html>
+
 
 
 
