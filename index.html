@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kamal Terminal" />
 <link id="pwaManifest" rel="manifest" href="" />
-<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.1 Pro</title>
+<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.3 Pro</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -99,7 +99,7 @@
       <button type="button" data-index="SENSEX" class="idx-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition">SENSEX</button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.1 Pro</span>
+      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.3 Pro</span>
       <button type="button" id="hardRefreshBtn" title="Cache-busting reload" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800">↻ App</button>
       <span id="mktBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
         <span id="mktDot" class="h-2 w-2 rounded-full bg-slate-400"></span><span id="mktText">IST check...</span>
@@ -329,6 +329,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button type="button" id="expandChartBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">⤢ Tall</button>
+        <button type="button" id="fullChartBtn" class="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25">⛶ Full</button>
         <button type="button" id="playBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">⏸ Pause</button>
         <button type="button" id="resetBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-700">Reset Demo</button>
       </div>
@@ -337,6 +338,7 @@
     <div id="chartWrap" class="relative h-[420px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-[520px] lg:h-[580px]">
       <canvas id="canvas" class="block h-full w-full cursor-crosshair"></canvas>
       <div id="hoverTip" class="pointer-events-none absolute top-2 left-2 hidden rounded-lg border border-slate-700/80 bg-slate-950/90 px-2.5 py-1.5 text-[11px] tabular-nums text-slate-200 shadow-lg backdrop-blur"></div>
+      <button type="button" id="exitFullChartBtn" class="hidden absolute top-2.5 right-2.5 z-10 rounded-lg border border-rose-500/50 bg-slate-950/90 px-3 py-1.5 text-xs font-bold text-rose-200 shadow-lg backdrop-blur hover:bg-rose-950">✕ Exit Full</button>
     </div>
 
     <div class="mt-3 flex flex-wrap gap-2">
@@ -352,6 +354,7 @@
       <button type="button" data-zone="oi" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-1.5 text-xs font-medium text-fuchsia-200">🛡 OI Walls</button>
       <button type="button" data-zone="tradeLines" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-lime-500/40 bg-lime-500/10 px-3 py-1.5 text-xs font-medium text-lime-200">🎯 Trade Lines</button>
       <button type="button" data-zone="vixLines" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-1.5 text-xs font-medium text-fuchsia-200">📊 VIX H/L</button>
+      <button type="button" data-zone="macd" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-200"><span class="h-0.5 w-3 bg-sky-400"></span>MACD (12,26,9)</button>
       <button type="button" data-zone="signals" class="zone-pill inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-medium text-slate-200">▲▼ Signals</button>
     </div>
   </section>
@@ -570,7 +573,7 @@
     adxMin: 15, vwapBand: true, consolFilter: true, sessionGuard: false, swingSl: true, retestEntry: false, strictAPlus: false, antiExhaustion: true, trapFilter: true, wickVolFilter: true, maxTradesDay: 3,
     strikeOffset: 0, capital: 100000, riskPct: 1, maxDailyLoss: 1500, dailyStopped: false, vix: 14.0, vixLive: false, vixLastFetch: 0, lots: 1, qty: 75,
     signalFilter: 'ALL',
-    zones: { resistance: true, decision: true, support: true, vwap: true, st: true, ema: true, vp: true, vol: true, levels: true, oi: true, tradeLines: true, vixLines: true, signals: true },
+    zones: { resistance: true, decision: true, support: true, vwap: true, st: true, ema: true, vp: true, vol: true, levels: true, oi: true, tradeLines: true, vixLines: true, macd: true, signals: true },
     data: {
       NIFTY: { c1: [], lastFetch: 0, histLoaded: false, regime: 1, regimeLeft: 40 },
       BANKNIFTY: { c1: [], lastFetch: 0, histLoaded: false, regime: 1, regimeLeft: 32 },
@@ -898,7 +901,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '13.1.0';
+  const APP_VERSION = '13.3.0';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -2112,7 +2115,11 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const W = rect.width, H = rect.height;
     const pL = 10, pR = 66, pT = 22, pB = 26;
-    const plotW = W - pL - pR, plotH = H - pT - pB;
+    const showMacd = !!state.zones.macd;
+    const macdH = showMacd ? Math.min(110, Math.max(70, Math.round(H * 0.19))) : 0;
+    const macdGap = showMacd ? 10 : 0;
+    const plotW = W - pL - pR, plotH = Math.max(120, H - pT - pB - macdH - macdGap);
+    const macdTop = pT + plotH + macdGap;
     ctx.clearRect(0, 0, W, H);
 
     const { cs, vw, st, sigs, renko, renkoVw } = snapshot();
@@ -2310,10 +2317,10 @@
         const sell = s.type === 'SELL', bH = 16, bWd = 74;
         const label = (s.reentry ? '🔄 ' : (sell ? '▼ ' : '▲ ')) + (sell ? 'SELL ' : 'BUY ') + istTime(s.t);
         const bx = Math.min(Math.max(cx - bWd / 2, pL + 2), W - pR - bWd - 2);
-        let by = sell ? Math.max(yH - bH - 5, 4) : Math.min(yL + 5, H - pB - bH - 2);
+        let by = sell ? Math.max(yH - bH - 5, 4) : Math.min(yL + 5, pT + plotH - bH - 2);
         for (const box of placedBoxes) {
           if (Math.abs(bx - box.x) < bWd && Math.abs(by - box.y) < bH + 2) {
-            by = sell ? Math.max(4, box.y - bH - 3) : Math.min(H - pB - bH - 2, box.y + bH + 3);
+            by = sell ? Math.max(4, box.y - bH - 3) : Math.min(pT + plotH - bH - 2, box.y + bH + 3);
           }
         }
         placedBoxes.push({ x: bx, y: by });
@@ -2324,6 +2331,86 @@
         ctx.fillText(label, bx + bWd / 2, by + bH / 2 + 0.5);
       }
     });
+
+    if (showMacd && closesSeries.length >= 2) {
+      const e12 = ema(closesSeries, 12);
+      const e26 = ema(closesSeries, 26);
+      const macdFull = closesSeries.map((_, idx) => e12[idx] - e26[idx]);
+      const sigFull = ema(macdFull, 9);
+      const mV = macdFull.slice(off, off + view.length);
+      const sV = sigFull.slice(off, off + view.length);
+      const hV = mV.map((v, idx) => v - sV[idx]);
+      let mmx = 0.01;
+      for (let i = 0; i < view.length; i++) {
+        mmx = Math.max(mmx, Math.abs(mV[i]), Math.abs(sV[i]), Math.abs(hV[i]));
+      }
+      mmx *= 1.15;
+      const my = (v) => macdTop + macdH / 2 - (v / mmx) * (macdH / 2 - 12);
+      const zeroY = my(0);
+
+      // Sub-panel background & divider
+      ctx.fillStyle = 'rgba(2,6,23,0.45)';
+      ctx.fillRect(pL, macdTop, plotW, macdH);
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pL, macdTop); ctx.lineTo(W - pR, macdTop); ctx.stroke();
+
+      // Zero dashed line
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(148,163,184,0.32)';
+      ctx.beginPath(); ctx.moveTo(pL, zeroY); ctx.lineTo(W - pR, zeroY); ctx.stroke();
+      ctx.restore();
+
+      // Histogram
+      const hbw = Math.max(2, bw * 0.85);
+      for (let i = 0; i < view.length; i++) {
+        const cx = pL + i * slot + slot / 2;
+        const hv = hV[i];
+        const yv = my(hv);
+        ctx.fillStyle = hv >= 0 ? 'rgba(16,185,129,0.58)' : 'rgba(244,63,94,0.58)';
+        ctx.fillRect(cx - hbw / 2, Math.min(zeroY, yv), hbw, Math.max(Math.abs(yv - zeroY), 1));
+      }
+
+      // Signal line (amber)
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i < view.length; i++) {
+        const cx = pL + i * slot + slot / 2;
+        if (i === 0) ctx.moveTo(cx, my(sV[i])); else ctx.lineTo(cx, my(sV[i]));
+      }
+      ctx.stroke();
+
+      // MACD line (sky/cyan)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < view.length; i++) {
+        const cx = pL + i * slot + slot / 2;
+        if (i === 0) ctx.moveTo(cx, my(mV[i])); else ctx.lineTo(cx, my(mV[i]));
+      }
+      ctx.stroke();
+
+      // Header readout & right axis
+      const lIdx = view.length - 1;
+      const lm = mV[lIdx] || 0, ls = sV[lIdx] || 0, lh = hV[lIdx] || 0;
+      ctx.font = '600 10px Inter, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('MACD(12,26,9): ' + (lm >= 0 ? '+' : '') + lm.toFixed(1), pL + 6, macdTop + 3);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('SIG: ' + (ls >= 0 ? '+' : '') + ls.toFixed(1), pL + 130, macdTop + 3);
+      ctx.fillStyle = lh >= 0 ? '#34d399' : '#fb7185';
+      ctx.fillText('HIST: ' + (lh >= 0 ? '+' : '') + lh.toFixed(1), pL + 208, macdTop + 3);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '9px Inter, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('+' + mmx.toFixed(0), W - pR + 6, macdTop + 12);
+      ctx.fillText('0', W - pR + 6, zeroY);
+      ctx.fillText('-' + mmx.toFixed(0), W - pR + 6, macdTop + macdH - 10);
+    }
 
     if (state.hoverIdx >= 0 && state.hoverIdx < view.length) {
       const hc = view[state.hoverIdx];
@@ -2895,14 +2982,41 @@
 
   $('clearLogBtn').addEventListener('click', () => { state.alertLog = []; renderAlertLog(); });
 
-  let chartTall = false;
-  $('expandChartBtn').addEventListener('click', () => {
-    chartTall = !chartTall;
-    el.chartWrap.className = chartTall
-      ? 'relative h-[560px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-[680px]'
-      : 'relative h-[420px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-[520px] lg:h-[580px]';
+  let chartTall = false, chartFull = false;
+  const syncChartSize = () => {
+    const exitBtn = $('exitFullChartBtn');
+    const fullBtn = $('fullChartBtn');
+    if (chartFull) {
+      el.chartWrap.className = 'fixed inset-0 z-50 h-screen w-screen overflow-hidden bg-[#0b101b]';
+      document.body.style.overflow = 'hidden';
+      if (exitBtn) exitBtn.classList.remove('hidden');
+      if (fullBtn) fullBtn.textContent = '✕ Exit';
+    } else {
+      el.chartWrap.className = chartTall
+        ? 'relative h-[78vh] min-h-[600px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-[82vh]'
+        : 'relative h-[440px] w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#0b101b] sm:h-[560px] lg:h-[640px]';
+      document.body.style.overflow = '';
+      if (exitBtn) exitBtn.classList.add('hidden');
+      if (fullBtn) fullBtn.textContent = '⛶ Full';
+    }
     $('expandChartBtn').textContent = chartTall ? '⤡ Normal' : '⤢ Tall';
-    renderChart();
+    requestAnimationFrame(renderChart);
+  };
+  $('expandChartBtn').addEventListener('click', () => {
+    chartFull = false;
+    chartTall = !chartTall;
+    syncChartSize();
+  });
+  $('fullChartBtn').addEventListener('click', () => {
+    chartFull = !chartFull;
+    syncChartSize();
+  });
+  $('exitFullChartBtn').addEventListener('click', () => {
+    chartFull = false;
+    syncChartSize();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && chartFull) { chartFull = false; syncChartSize(); }
   });
 
   el.playBtn.addEventListener('click', () => {
@@ -3262,6 +3376,7 @@
 </script>
 </body>
 </html>
+
 
 
 
