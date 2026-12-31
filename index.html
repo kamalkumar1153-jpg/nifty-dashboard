@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kamal Terminal" />
 <link id="pwaManifest" rel="manifest" href="" />
-<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.4 Pro</title>
+<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.6 Pro</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -99,7 +99,7 @@
       <button type="button" data-index="SENSEX" class="idx-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition">SENSEX</button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.4 Pro</span>
+      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.6 Pro</span>
       <button type="button" id="hardRefreshBtn" title="Cache-busting reload" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800">↻ App</button>
       <span id="mktBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
         <span id="mktDot" class="h-2 w-2 rounded-full bg-slate-400"></span><span id="mktText">IST check...</span>
@@ -329,6 +329,17 @@
       </div>
       <div class="flex items-center gap-2">
         <button type="button" id="expandChartBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">⤢ Tall</button>
+        <div class="inline-flex items-center rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-[11px]">
+          <button type="button" id="zoomInBtn" title="Zoom In" class="rounded px-1.5 py-0.5 font-bold text-slate-200 hover:bg-slate-800">+</button>
+          <button type="button" id="zoomOutBtn" title="Zoom Out" class="rounded px-1.5 py-0.5 font-bold text-slate-200 hover:bg-slate-800">−</button>
+          <button type="button" id="zoomResetBtn" title="Reset View" class="rounded px-1.5 py-0.5 text-slate-400 hover:bg-slate-800 hover:text-white">⟲</button>
+        </div>
+        <button type="button" id="snapPngBtn" title="Save Chart PNG" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-1 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25">📷 PNG</button>
+        <div class="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-slate-950 px-1.5 py-0.5 text-[11px]" title="Custom Price Alert">
+          <span class="text-amber-300">🔔</span>
+          <input id="priceAlertInput" type="number" step="1" placeholder="Alert lvl" class="w-16 bg-transparent font-semibold text-amber-200 placeholder-slate-600 focus:outline-none tabular-nums" />
+          <button type="button" id="clearAlertLvlBtn" class="text-[10px] text-slate-500 hover:text-rose-300" title="Clear Alert">✕</button>
+        </div>
         <button type="button" id="fullChartBtn" class="rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25">⛶ Full</button>
         <button type="button" id="playBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700">⏸ Pause</button>
         <button type="button" id="resetBtn" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-700">Reset Demo</button>
@@ -377,6 +388,17 @@
       <div class="stat"><div class="text-[11px] text-slate-400">Max Pain Strike</div><div id="ocMaxPainTxt" class="text-xs font-bold text-amber-300">--</div></div>
       <div class="stat"><div class="text-[11px] text-slate-400">Highest Call OI (Res)</div><div id="ocMaxCeTxt" class="text-xs font-bold text-rose-400">--</div></div>
       <div class="stat"><div class="text-[11px] text-slate-400">Highest Put OI (Sup)</div><div id="ocMaxPeTxt" class="text-xs font-bold text-emerald-400">--</div></div>
+    </div>
+    <div id="ocBuildupWrap" class="mt-2.5 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px]">
+      <div class="mb-1 flex items-center justify-between font-semibold tabular-nums">
+        <span id="ocCePctTxt" class="text-rose-300">Call Writers: --%</span>
+        <span id="ocBiasBadge" class="text-[10px] text-slate-400">Balanced</span>
+        <span id="ocPePctTxt" class="text-emerald-300">Put Writers: --%</span>
+      </div>
+      <div class="flex h-2 w-full overflow-hidden rounded-full bg-slate-800">
+        <div id="ocCeBarEl" class="bg-rose-500/80 transition-all duration-300" style="width:50%"></div>
+        <div id="ocPeBarEl" class="bg-emerald-500/80 transition-all duration-300" style="width:50%"></div>
+      </div>
     </div>
 
     <div class="mt-3 overflow-x-auto">
@@ -476,6 +498,24 @@
     </div>
   </section>
 
+  <!-- Auto Paper Trading (Virtual Only) -->
+  <section class="glass-card mb-3 rounded-2xl p-4">
+    <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-white">🧪 Auto Paper Trading</h2>
+        <span class="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-300">VIRTUAL ONLY</span>
+        <span id="paperBalPill" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-slate-200 tabular-nums">Bal: ₹10,000</span>
+        <span id="paperPnlPill" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-slate-300 tabular-nums">P&amp;L: ₹0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="autoPaperBtn" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">Auto-Paper: ON</button>
+        <button type="button" id="paperResetBtn" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-slate-700">Reset</button>
+      </div>
+    </div>
+    <p id="paperStatTxt" class="mb-2 text-[11px] text-slate-400">Naya live signal aate hi virtual trade automatically lag jayega aur T2 / SL / BE hit hone par auto-close hoga.</p>
+    <div id="paperList" class="max-h-36 space-y-1.5 overflow-y-auto text-[11px]"></div>
+  </section>
+
   <!-- Personal Real Trade Journal -->
   <section class="glass-card mb-3 rounded-2xl p-4">
     <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -554,7 +594,7 @@
 (function () {
   'use strict';
 
-  const KEYS = { upstox: 'ndash7_upstox', custom: 'ndash7_custom', proxy: 'ndash7_proxy', secret: 'ndash7_secret', gemini: 'ndash7_gemini', tg: 'ndash7_tg', prefs: 'ndash11_prefs', journal: 'ndash12_journal' };
+  const KEYS = { upstox: 'ndash7_upstox', custom: 'ndash7_custom', proxy: 'ndash7_proxy', secret: 'ndash7_secret', gemini: 'ndash7_gemini', tg: 'ndash7_tg', prefs: 'ndash11_prefs', journal: 'ndash12_journal', paper: 'ndash13_paper' };
   const IST_OFFSET_MS = (9 * 60 + 15) * 60000;
   const IST_SHIFT_MS = 5.5 * 3600000;
   const MAX_1M = 4000;
@@ -582,7 +622,7 @@
     alertLog: [],
     oc: { rows: [], lastFetch: 0, isLive: false, expiry: '', ceWall: 0, peWall: 0, maxPain: 0, pcr: 1 },
     upToken: '', customKey: '', proxyUrl: '', proxySecret: '', geminiKey: '', tgToken: '', tgChat: '', tgAuto: false,
-    seen: new Set(), sigStatus: new Map(), alerted1R: new Set(), timer: null, hoverIdx: -1
+    seen: new Set(), sigStatus: new Map(), alerted1R: new Set(), zoomBars: DISPLAY_BARS, panOffset: 0, priceAlert: 0, priceAlertHit: false, autoPaper: true, timer: null, hoverIdx: -1
   };
 
   const $ = (id) => document.getElementById(id);
@@ -901,7 +941,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '13.4.0';
+  const APP_VERSION = '13.6.0';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -1373,17 +1413,21 @@
     const series = isRenko ? snap.renko.bricks : snap.cs;
     if (!series.length) return { isRenko, series, off: 0, view: [] };
 
-    if (state.todayOnly) {
+    const winSize = Math.max(20, Math.min(260, state.zoomBars || DISPLAY_BARS));
+    const minIdx = state.todayOnly
+      ? series.findIndex((b) => dayKey(b.t) === (marketOpenNow() ? dayKey(Date.now()) : dayKey(series[series.length - 1].t)))
+      : 0;
+    if (state.todayOnly && minIdx < 0) {
       const todayK = marketOpenNow() ? dayKey(Date.now()) : dayKey(series[series.length - 1].t);
-      const firstTodayIdx = series.findIndex((b) => dayKey(b.t) === todayK);
-      if (firstTodayIdx < 0) {
-        return { isRenko, series, off: series.length, view: [], todayK };
-      }
-      const off = Math.max(firstTodayIdx, series.length - DISPLAY_BARS);
-      return { isRenko, series, off, view: series.slice(off), todayK };
+      return { isRenko, series, off: series.length, view: [], todayK };
     }
-    const off = Math.max(0, series.length - DISPLAY_BARS);
-    return { isRenko, series, off, view: series.slice(off), todayK: dayKey(series[series.length - 1].t) };
+    const baseMin = Math.max(0, minIdx);
+    const maxPan = Math.max(0, (series.length - baseMin) - winSize);
+    const pan = Math.max(0, Math.min(maxPan, state.panOffset || 0));
+    const endIdx = series.length - pan;
+    const off = Math.max(baseMin, endIdx - winSize);
+    const todayK = marketOpenNow() ? dayKey(Date.now()) : dayKey(series[series.length - 1].t);
+    return { isRenko, series, off, view: series.slice(off, endIdx), todayK };
   }
 
   const KamalPresets = {
@@ -1479,6 +1523,15 @@
     const isRenko = state.chartType === 'RENKO' && renko.bricks.length > 0;
     const totalBars = isRenko ? renko.bricks.length : cs.length;
     const todayK = cs.length ? dayKey(cs[cs.length - 1].t) : 0;
+    if (state.priceAlert > 0 && !state.priceAlertHit && cs.length >= 2) {
+      const prevC = cs[cs.length - 2].c, curC = cs[cs.length - 1].c, lv = state.priceAlert;
+      if ((prevC < lv && curC >= lv) || (prevC > lv && curC <= lv)) {
+        state.priceAlertHit = true;
+        const msg = '🔔 ' + META[state.index].title + ' hit your Alert Level: ' + fmt(lv) + ' (LTP ' + fmt(curC) + ')';
+        beep('BUY'); logAlert('HIT', msg); toast(msg, false);
+        if (state.tgAuto) sendTelegram(msg, true);
+      }
+    }
     for (const s of sigs) {
       const key = state.index + '|' + state.tf + '|' + state.chartType + '|' + s.t + '|' + s.type;
       const prevSt = state.sigStatus.get(key);
@@ -1500,8 +1553,105 @@
     }
   }
 
+  const PAPER_START = 10000;
+  const KamalPaper = {
+    load() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEYS.paper) || 'null');
+        if (d && Array.isArray(d.trades)) return d;
+      } catch (e) {}
+      return { auto: true, startCap: PAPER_START, trades: [] };
+    },
+    data: null,
+    init() {
+      this.data = this.load();
+      state.autoPaper = this.data.auto !== false;
+      this.render();
+    },
+    save() {
+      this.data.auto = state.autoPaper;
+      try { localStorage.setItem(KEYS.paper, JSON.stringify(this.data)); } catch (e) {}
+    },
+    openTrade(s, sigKey) {
+      if (!state.autoPaper || !this.data) return;
+      if (this.data.trades.some((t) => t.key === sigKey)) return;
+      const meta = META[state.index];
+      const optPick = pickOptionStrike(s.entry, s.type);
+      this.data.trades.unshift({
+        key: sigKey,
+        idx: meta.title.replace(' 50', ''),
+        type: s.type,
+        opt: fmt(optPick.picked, 0) + ' ' + (optPick.isCall ? 'CE' : 'PE'),
+        entry: s.entry, sl: s.sl, t1: s.t1, t2: s.t2,
+        qty: state.qty,
+        slRs: slRupees(s),
+        t2Rs: targetRupees(s, s.t2),
+        status: 'OPEN',
+        pnl: 0,
+        time: istTime(s.t)
+      });
+      if (this.data.trades.length > 50) this.data.trades.pop();
+      this.save();
+      this.render();
+    },
+    closeTrade(sigKey, newStatus) {
+      if (!this.data) return;
+      const tr = this.data.trades.find((t) => t.key === sigKey);
+      if (!tr || tr.status !== 'OPEN') return;
+      if (newStatus === 'T1 HIT') { tr.status = 'T1 HIT'; this.save(); this.render(); return; }
+      tr.status = newStatus;
+      tr.pnl = newStatus === 'T2 HIT' ? tr.t2Rs : newStatus === 'SL HIT' ? -tr.slRs : 0;
+      this.save();
+      this.render();
+    },
+    render() {
+      const balEl = $('paperBalPill'), pnlEl = $('paperPnlPill'), listEl = $('paperList'), stEl = $('paperStatTxt'), btnEl = $('autoPaperBtn');
+      if (!listEl || !this.data) return;
+      if (btnEl) {
+        btnEl.textContent = state.autoPaper ? 'Auto-Paper: ON' : 'Auto-Paper: OFF';
+        btnEl.className = state.autoPaper
+          ? 'rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200'
+          : 'rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300';
+      }
+      let totalPnl = 0, wins = 0, losses = 0, openCnt = 0;
+      for (const t of this.data.trades) {
+        if (t.status === 'OPEN' || t.status === 'T1 HIT') openCnt++;
+        else { totalPnl += Number(t.pnl) || 0; if (t.pnl > 0) wins++; else if (t.pnl < 0) losses++; }
+      }
+      const bal = (this.data.startCap || PAPER_START) + totalPnl;
+      if (balEl) balEl.textContent = 'Bal: ₹' + fmt(bal, 0);
+      if (pnlEl) {
+        const sg = totalPnl > 0 ? '+' : totalPnl < 0 ? '-' : '';
+        pnlEl.textContent = 'P&L: ' + sg + '₹' + fmt(Math.abs(totalPnl), 0);
+        pnlEl.className = 'rounded-md border px-2 py-0.5 text-[11px] font-bold tabular-nums ' +
+          (totalPnl > 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : totalPnl < 0 ? 'border-rose-500/40 bg-rose-500/15 text-rose-300' : 'border-slate-700 bg-slate-900 text-slate-300');
+      }
+      if (stEl) {
+        const cl = wins + losses;
+        stEl.textContent = 'Open: ' + openCnt + ' • Closed: ' + cl + (cl ? ' • Win Rate: ' + Math.round((wins / cl) * 100) + '%' : '') + ' — Virtual tracking only (no real broker order).';
+      }
+      if (!this.data.trades.length) {
+        listEl.innerHTML = '<div class="text-slate-500">Abhi koi auto paper trade nahi — naya live signal aate hi yahan entry lag jayegi.</div>';
+        return;
+      }
+      listEl.innerHTML = this.data.trades.map((t) => {
+        const open = t.status === 'OPEN' || t.status === 'T1 HIT';
+        const pCls = t.pnl > 0 ? 'text-emerald-400' : t.pnl < 0 ? 'text-rose-400' : 'text-amber-300';
+        const sg = t.pnl > 0 ? '+' : t.pnl < 0 ? '-' : '';
+        const pTxt = open ? t.status : (t.status + ' ' + sg + '₹' + fmt(Math.abs(t.pnl), 0));
+        return '<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5">' +
+          '<div class="truncate"><strong class="' + (t.type === 'BUY' ? 'text-emerald-400' : 'text-rose-400') + '">' + t.type + '</strong> ' +
+          '<span class="text-white font-semibold">' + t.idx + ' ' + t.opt + '</span> ' +
+          '<span class="text-slate-400">@ ' + fmt(t.entry, 0) + ' • Qty ' + t.qty + ' • ' + t.time + '</span></div>' +
+          '<span class="shrink-0 font-bold tabular-nums ' + pCls + '">' + pTxt + '</span></div>';
+      }).join('');
+    }
+  };
+
   function announce(s) {
     const meta = META[state.index];
+    const sigKey = state.index + '|' + state.tf + '|' + state.chartType + '|' + s.t + '|' + s.type;
+    KamalPaper.openTrade(s, sigKey);
     const optPick = pickOptionStrike(s.entry, s.type);
     const optEst = estOptLevels(optPick, s);
     const estLine = optEst ? ('\nEst. Opt SL: ₹' + fmt(optEst.optSl, 1) + ' | T1: ₹' + fmt(optEst.optT1, 1) + ' (Δ~' + optEst.delta.toFixed(2) + ')') : '';
@@ -1516,6 +1666,8 @@
   }
 
   function announceStatus(s, newStatus) {
+    const sigKey = state.index + '|' + state.tf + '|' + state.chartType + '|' + s.t + '|' + s.type;
+    KamalPaper.closeTrade(sigKey, newStatus);
     const meta = META[state.index];
     const isSl = newStatus === 'SL HIT';
     const txt = meta.title + ' (' + state.tf + 'm) ' + s.type + ' → ' + newStatus +
@@ -2251,6 +2403,9 @@
       drawKeyLine(state.oc.ceWall, 'rgba(244,63,94,0.8)', 'CE WALL');
       drawKeyLine(state.oc.peWall, 'rgba(16,185,129,0.8)', 'PE WALL');
     }
+    if (state.priceAlert > 0) {
+      drawKeyLine(state.priceAlert, 'rgba(251,191,36,0.95)', '🔔 ALERT');
+    }
     if (state.zones.tradeLines && sigs.length) {
       const todayK = dayKey(view[view.length - 1].t);
       const activeSig = (state.todayOnly ? sigs.filter((s) => dayKey(s.t) === todayK) : sigs).find(isActiveTrade) || null;
@@ -2681,6 +2836,19 @@
     el.ocMaxPainTxt.textContent = fmt(bestStrike, 0);
     el.ocMaxCeTxt.textContent = fmt(maxCe.strike, 0) + ' (' + maxCe.oi + 'L)';
     el.ocMaxPeTxt.textContent = fmt(maxPe.strike, 0) + ' (' + maxPe.oi + 'L)';
+    const totOi = Math.max(totCe + totPe, 1);
+    const cePct = Math.round((totCe / totOi) * 100);
+    const pePct = 100 - cePct;
+    const cePctEl = $('ocCePctTxt'), pePctEl = $('ocPePctTxt'), biasEl = $('ocBiasBadge');
+    const ceBarEl = $('ocCeBarEl'), peBarEl = $('ocPeBarEl');
+    if (cePctEl) cePctEl.textContent = 'Call Writers: ' + cePct + '%';
+    if (pePctEl) pePctEl.textContent = 'Put Writers: ' + pePct + '%';
+    if (ceBarEl) ceBarEl.style.width = cePct + '%';
+    if (peBarEl) peBarEl.style.width = pePct + '%';
+    if (biasEl) {
+      biasEl.textContent = pePct >= 56 ? '🟢 Put Support Strong' : cePct >= 56 ? '🔴 Call Resistance Strong' : '⚪ Balanced OI';
+      biasEl.className = 'text-[10px] font-bold ' + (pePct >= 56 ? 'text-emerald-300' : cePct >= 56 ? 'text-rose-300' : 'text-amber-300');
+    }
     el.ocSubTxt.textContent = (state.oc.isLive ? 'Upstox Live Option Chain' : 'Simulated Demo Option Chain') + ' • Expiry ' + el.ocExpiryInput.value;
 
     const maxOi = Math.max(maxCe.oi, maxPe.oi, 1);
@@ -3016,6 +3184,48 @@
     chartFull = !chartFull;
     syncChartSize();
   });
+  if ($('zoomInBtn')) $('zoomInBtn').addEventListener('click', () => { state.zoomBars = Math.max(20, (state.zoomBars || DISPLAY_BARS) - 18); renderChart(); });
+  if ($('zoomOutBtn')) $('zoomOutBtn').addEventListener('click', () => { state.zoomBars = Math.min(260, (state.zoomBars || DISPLAY_BARS) + 22); renderChart(); });
+  if ($('zoomResetBtn')) $('zoomResetBtn').addEventListener('click', () => { state.zoomBars = DISPLAY_BARS; state.panOffset = 0; renderChart(); });
+  if ($('snapPngBtn')) $('snapPngBtn').addEventListener('click', () => {
+    try {
+      const a = document.createElement('a');
+      a.download = 'kamal_' + state.index + '_' + state.tf + 'm_' + Date.now() + '.png';
+      a.href = el.canvas.toDataURL('image/png');
+      a.click();
+      toast('Chart PNG saved!', false);
+    } catch (e) { toast('PNG save failed', true); }
+  });
+  if ($('priceAlertInput')) {
+    $('priceAlertInput').addEventListener('change', () => {
+      const v = Number($('priceAlertInput').value) || 0;
+      state.priceAlert = v > 0 ? v : 0;
+      state.priceAlertHit = false;
+      if (state.priceAlert > 0) toast('🔔 Alert set @ ' + fmt(state.priceAlert), false);
+      renderChart();
+    });
+  }
+  if ($('clearAlertLvlBtn')) $('clearAlertLvlBtn').addEventListener('click', () => {
+    state.priceAlert = 0; state.priceAlertHit = false;
+    if ($('priceAlertInput')) $('priceAlertInput').value = '';
+    renderChart();
+  });
+  let dragStartX = null, dragStartPan = 0;
+  el.canvas.addEventListener('mousedown', (e) => { dragStartX = e.clientX; dragStartPan = state.panOffset || 0; });
+  window.addEventListener('mouseup', () => { dragStartX = null; });
+  window.addEventListener('mousemove', (e) => {
+    if (dragStartX === null) return;
+    const dx = e.clientX - dragStartX;
+    state.panOffset = Math.max(0, dragStartPan + Math.round(dx / 12));
+    renderChart();
+  });
+  el.canvas.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) < 4) return;
+    e.preventDefault();
+    state.zoomBars = Math.max(20, Math.min(260, (state.zoomBars || DISPLAY_BARS) + (e.deltaY > 0 ? 12 : -12)));
+    renderChart();
+  }, { passive: false });
+
   $('exitFullChartBtn').addEventListener('click', () => {
     chartFull = false;
     syncChartSize();
@@ -3325,6 +3535,20 @@
     });
   }
 
+  KamalPaper.init();
+  if ($('autoPaperBtn')) $('autoPaperBtn').addEventListener('click', () => {
+    state.autoPaper = !state.autoPaper;
+    KamalPaper.save();
+    KamalPaper.render();
+    toast(state.autoPaper ? 'Auto-Paper: ON' : 'Auto-Paper: OFF', false);
+  });
+  if ($('paperResetBtn')) $('paperResetBtn').addEventListener('click', () => {
+    KamalPaper.data = { auto: state.autoPaper, startCap: PAPER_START, trades: [] };
+    KamalPaper.save();
+    KamalPaper.render();
+    toast('Paper trading reset (₹10,000)', false);
+  });
+
   let journal = [];
   try { journal = JSON.parse(localStorage.getItem(KEYS.journal) || '[]'); } catch (e) { journal = []; }
   const saveJournal = () => { try { localStorage.setItem(KEYS.journal, JSON.stringify(journal)); } catch (e) {} };
@@ -3381,6 +3605,7 @@
 </script>
 </body>
 </html>
+
 
 
 
