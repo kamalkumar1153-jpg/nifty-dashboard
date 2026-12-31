@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kamal Terminal" />
 <link id="pwaManifest" rel="manifest" href="" />
-<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.3 Pro</title>
+<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.4 Pro</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -99,7 +99,7 @@
       <button type="button" data-index="SENSEX" class="idx-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition">SENSEX</button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.3 Pro</span>
+      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.4 Pro</span>
       <button type="button" id="hardRefreshBtn" title="Cache-busting reload" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800">↻ App</button>
       <span id="mktBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
         <span id="mktDot" class="h-2 w-2 rounded-full bg-slate-400"></span><span id="mktText">IST check...</span>
@@ -901,7 +901,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '13.3.0';
+  const APP_VERSION = '13.4.0';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -1981,6 +1981,8 @@
     }
   }
 
+  const isActiveTrade = (s) => !!s && (s.status === 'OPEN' || s.status === 'T1 HIT');
+
   function renderHeader() {
     const k = state.index, meta = META[k];
     const arr = state.data[k].c1;
@@ -2047,7 +2049,8 @@
 
     const todayK = dayKey(last.t);
     const displaySigs = state.todayOnly ? sigs.filter((s) => dayKey(s.t) === todayK) : sigs;
-    const sig = displaySigs[0];
+    const sig = displaySigs.find(isActiveTrade) || null;
+    const lastClosed = !sig ? (displaySigs[0] || null) : null;
     const blocker = getBlockerReason(snapshot());
     if (sig) {
       const buy = sig.type === 'BUY';
@@ -2063,12 +2066,14 @@
         ' → <strong class="' + optCls + '">' + fmt(optPick.picked, 0) + ' ' + optPick.optType + '</strong>' + optLtpTxt +
         ' <span class="text-slate-400">| SL ' + fmt(sig.sl) + ' <strong class="text-rose-300">(-₹' + fmt(slRupees(sig), 0) + ')</strong> | T1 ' + fmt(sig.t1) + ' <span class="text-emerald-300">(+₹' + fmt(targetRupees(sig, sig.t1), 0) + ')</span> | T2 ' + fmt(sig.t2) + ' <span class="text-emerald-300">(+₹' + fmt(targetRupees(sig, sig.t2), 0) + ')</span> | ' + sig.status + '</span>';
       el.lastSigTime.textContent = istTime(sig.t) + ' IST';
-      el.blockerPill.textContent = sig.status === 'OPEN' ? 'Active Trade' : blocker;
+      el.blockerPill.textContent = sig.status === 'T1 HIT' ? 'T1 Hit • Trailing BE' : 'Active Trade';
       el.blockerPill.className = 'rounded-md border px-2 py-0.5 text-[10px] font-semibold ' +
         (sig.status === 'OPEN' ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 bg-slate-900 text-slate-300');
     } else {
-      el.lastSigTxt.textContent = state.todayOnly ? 'Aaj abhi koi naya signal nahi' : 'Filtered (Range / ADX)...';
-      el.lastSigTime.textContent = '--:--';
+      el.lastSigTxt.textContent = lastClosed
+        ? ('Koi active trade nahi — naye signal ka intezar')
+        : (state.todayOnly ? 'Aaj abhi koi naya signal nahi' : 'Filtered (Range / ADX)...');
+      el.lastSigTime.textContent = lastClosed ? ('Last: ' + lastClosed.status) : '--:--';
       el.blockerPill.textContent = blocker;
       el.blockerPill.className = 'rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300';
     }
@@ -2248,7 +2253,7 @@
     }
     if (state.zones.tradeLines && sigs.length) {
       const todayK = dayKey(view[view.length - 1].t);
-      const activeSig = state.todayOnly ? sigs.find((s) => dayKey(s.t) === todayK) : sigs[0];
+      const activeSig = (state.todayOnly ? sigs.filter((s) => dayKey(s.t) === todayK) : sigs).find(isActiveTrade) || null;
       if (activeSig) {
         drawKeyLine(activeSig.entry, 'rgba(226,232,240,0.85)', 'ENTRY');
         drawKeyLine(activeSig.sl, 'rgba(244,63,94,0.9)', 'SL -₹' + fmt(slRupees(activeSig), 0));
@@ -3376,6 +3381,7 @@
 </script>
 </body>
 </html>
+
 
 
 
