@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kamal Terminal" />
 <link id="pwaManifest" rel="manifest" href="" />
-<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.6 Pro</title>
+<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.8 Pro</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -99,7 +99,7 @@
       <button type="button" data-index="SENSEX" class="idx-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition">SENSEX</button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.6 Pro</span>
+      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.8 Pro</span>
       <button type="button" id="hardRefreshBtn" title="Cache-busting reload" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800">↻ App</button>
       <span id="mktBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
         <span id="mktDot" class="h-2 w-2 rounded-full bg-slate-400"></span><span id="mktText">IST check...</span>
@@ -504,10 +504,11 @@
       <div class="flex flex-wrap items-center gap-2">
         <h2 class="text-sm font-bold uppercase tracking-wide text-white">🧪 Auto Paper Trading</h2>
         <span class="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-300">VIRTUAL ONLY</span>
-        <span id="paperBalPill" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-slate-200 tabular-nums">Bal: ₹10,000</span>
+        <span id="paperBalPill" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-slate-200 tabular-nums">Bal: ₹1,00,000</span>
         <span id="paperPnlPill" class="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-slate-300 tabular-nums">P&amp;L: ₹0</span>
       </div>
       <div class="flex items-center gap-2">
+        <label class="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-300"><span>Cap ₹</span><input id="paperCapInput" type="number" min="10000" step="10000" value="100000" class="w-20 bg-transparent font-bold text-cyan-300 tabular-nums focus:outline-none" /></label>
         <button type="button" id="autoPaperBtn" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">Auto-Paper: ON</button>
         <button type="button" id="paperResetBtn" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-slate-700">Reset</button>
       </div>
@@ -941,7 +942,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '13.6.0';
+  const APP_VERSION = '13.8.0';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -1532,6 +1533,7 @@
         if (state.tgAuto) sendTelegram(msg, true);
       }
     }
+    if (typeof KamalPaper !== 'undefined' && todayK) KamalPaper.sync(sigs, todayK);
     for (const s of sigs) {
       const key = state.index + '|' + state.tf + '|' + state.chartType + '|' + s.t + '|' + s.type;
       const prevSt = state.sigStatus.get(key);
@@ -1553,12 +1555,12 @@
     }
   }
 
-  const PAPER_START = 10000;
+  const PAPER_START = 100000;
   const KamalPaper = {
     load() {
       try {
         const d = JSON.parse(localStorage.getItem(KEYS.paper) || 'null');
-        if (d && Array.isArray(d.trades)) return d;
+        if (d && Array.isArray(d.trades)) { if (!d.trades.length && d.startCap === 10000) d.startCap = PAPER_START; return d; }
       } catch (e) {}
       return { auto: true, startCap: PAPER_START, trades: [] };
     },
@@ -1566,6 +1568,7 @@
     init() {
       this.data = this.load();
       state.autoPaper = this.data.auto !== false;
+      if ($('paperCapInput')) $('paperCapInput').value = String(this.data.startCap || PAPER_START);
       this.render();
     },
     save() {
@@ -1593,11 +1596,32 @@
       if (this.data.trades.length > 50) this.data.trades.pop();
       this.save();
       this.render();
+      toast('🧪 Paper Entry: ' + s.type + ' ' + meta.title.replace(' 50', '') + ' ' + fmt(optPick.picked, 0) + (optPick.isCall ? ' CE' : ' PE'), false);
+    },
+    sync(sigs, todayK) {
+      if (!this.data) return;
+      let changed = false;
+      for (const s of sigs) {
+        const key = state.index + '|' + state.tf + '|' + state.chartType + '|' + s.t + '|' + s.type;
+        const existing = this.data.trades.find((t) => t.key === key);
+        if (!existing) {
+          if (state.autoPaper && dayKey(s.t) === todayK && (s.status === 'OPEN' || s.status === 'T1 HIT')) {
+            this.openTrade(s, key);
+            if (s.status === 'T1 HIT') this.closeTrade(key, 'T1 HIT');
+          }
+        } else if (existing.status !== s.status && (existing.status === 'OPEN' || existing.status === 'T1 HIT')) {
+          if (s.status === 'T1 HIT' || s.status === 'T2 HIT' || s.status === 'SL HIT' || s.status === 'BE HIT') {
+            this.closeTrade(key, s.status);
+            changed = true;
+          }
+        }
+      }
+      if (changed) this.render();
     },
     closeTrade(sigKey, newStatus) {
       if (!this.data) return;
       const tr = this.data.trades.find((t) => t.key === sigKey);
-      if (!tr || tr.status !== 'OPEN') return;
+      if (!tr || (tr.status !== 'OPEN' && tr.status !== 'T1 HIT')) return;
       if (newStatus === 'T1 HIT') { tr.status = 'T1 HIT'; this.save(); this.render(); return; }
       tr.status = newStatus;
       tr.pnl = newStatus === 'T2 HIT' ? tr.t2Rs : newStatus === 'SL HIT' ? -tr.slRs : 0;
@@ -3542,11 +3566,20 @@
     KamalPaper.render();
     toast(state.autoPaper ? 'Auto-Paper: ON' : 'Auto-Paper: OFF', false);
   });
-  if ($('paperResetBtn')) $('paperResetBtn').addEventListener('click', () => {
-    KamalPaper.data = { auto: state.autoPaper, startCap: PAPER_START, trades: [] };
+  if ($('paperCapInput')) $('paperCapInput').addEventListener('change', () => {
+    const cap = Math.max(10000, Math.round(Number($('paperCapInput').value) || PAPER_START));
+    $('paperCapInput').value = String(cap);
+    KamalPaper.data.startCap = cap;
     KamalPaper.save();
     KamalPaper.render();
-    toast('Paper trading reset (₹10,000)', false);
+    toast('Paper Capital set: ₹' + fmt(cap, 0), false);
+  });
+  if ($('paperResetBtn')) $('paperResetBtn').addEventListener('click', () => {
+    const cap = Math.max(10000, Math.round(Number(($('paperCapInput') && $('paperCapInput').value) || PAPER_START)));
+    KamalPaper.data = { auto: state.autoPaper, startCap: cap, trades: [] };
+    KamalPaper.save();
+    KamalPaper.render();
+    toast('Paper trading reset (₹' + fmt(cap, 0) + ')', false);
   });
 
   let journal = [];
@@ -3605,6 +3638,7 @@
 </script>
 </body>
 </html>
+
 
 
 
