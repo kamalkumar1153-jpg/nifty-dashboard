@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Kamal Terminal" />
 <link id="pwaManifest" rel="manifest" href="" />
-<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v13.9 Pro</title>
+<title>Kamal — NIFTY 50, BANK NIFTY &amp; SENSEX Signal Dashboard v14.0 Pro</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -99,7 +99,7 @@
       <button type="button" data-index="SENSEX" class="idx-btn rounded-lg px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition">SENSEX</button>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v13.9 Pro</span>
+      <span class="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Kamal Terminal v14.0 Pro</span>
       <button type="button" id="hardRefreshBtn" title="Cache-busting reload" class="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800">↻ App</button>
       <span id="mktBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">
         <span id="mktDot" class="h-2 w-2 rounded-full bg-slate-400"></span><span id="mktText">IST check...</span>
@@ -942,7 +942,7 @@
     return dir === 1 ? price >= vwapVal + band : price <= vwapVal - band;
   }
 
-  const APP_VERSION = '13.9.0';
+  const APP_VERSION = '14.0.0';
 
   function getKeyLevels(arr) {
     if (!arr.length) return { pdh: 0, pdl: 0, pdc: 0, orbHigh: 0, orbLow: 0 };
@@ -1578,11 +1578,23 @@
     openTrade(s, sigKey) {
       if (!state.autoPaper || !this.data) return;
       if (this.data.trades.some((t) => t.key === sigKey)) return;
+      const curIdx = state.index;
+      // Lock 1: Only 1 open/active trade per index at a time (prevents TF/Renko switching duplicates)
+      if (this.data.trades.some((t) => (t.idxKey || (t.idx.includes('BANK') ? 'BANKNIFTY' : t.idx.includes('SENSEX') ? 'SENSEX' : 'NIFTY')) === curIdx && (t.status === 'OPEN' || t.status === 'T1 HIT'))) return;
+      // Lock 2: Daily Max Auto-Paper Cap (respects Max/Day, default 3)
+      const todayK = dayKey(Date.now());
+      const cap = state.maxTradesDay > 0 ? state.maxTradesDay : 3;
+      const todayCnt = this.data.trades.filter((t) => (t.dayK ? t.dayK === todayK : true) && t.createdAt && dayKey(t.createdAt) === todayK).length;
+      if (state.maxTradesDay !== 0 && todayCnt >= cap) return;
+      // Lock 3: 20-min cooldown on same index + direction after any exit/close
+      const lastSame = this.data.trades.find((t) => (t.idxKey || (t.idx.includes('BANK') ? 'BANKNIFTY' : t.idx.includes('SENSEX') ? 'SENSEX' : 'NIFTY')) === curIdx && t.type === s.type);
+      if (lastSame && lastSame.closedAt && (Date.now() - lastSame.closedAt) < 20 * 60000) return;
+
       const meta = META[state.index];
       const optPick = pickOptionStrike(s.entry, s.type);
       this.data.trades.unshift({
         key: sigKey,
-        idxKey: state.index,
+        idxKey: curIdx,
         idx: meta.title.replace(' 50', ''),
         type: s.type,
         opt: fmt(optPick.picked, 0) + ' ' + (optPick.isCall ? 'CE' : 'PE'),
@@ -1592,6 +1604,9 @@
         t2Rs: targetRupees(s, s.t2),
         status: 'OPEN',
         pnl: 0,
+        dayK: todayK,
+        createdAt: Date.now(),
+        closedAt: 0,
         time: istTime(s.t)
       });
       if (this.data.trades.length > 50) this.data.trades.pop();
@@ -1625,6 +1640,7 @@
       if (!tr || (tr.status !== 'OPEN' && tr.status !== 'T1 HIT')) return;
       if (newStatus === 'T1 HIT') { tr.status = 'T1 HIT'; this.save(); this.render(); return; }
       tr.status = newStatus;
+      tr.closedAt = Date.now();
       tr.pnl = newStatus === 'T2 HIT' ? tr.t2Rs : newStatus === 'SL HIT' ? -tr.slRs : 0;
       this.save();
       this.render();
@@ -1665,8 +1681,12 @@
       if (stEl) {
         const cl = wins + losses;
         const mSg = liveMtm > 0 ? '+' : liveMtm < 0 ? '-' : '';
+        const tk = dayKey(Date.now());
+        const tCap = state.maxTradesDay > 0 ? state.maxTradesDay : 3;
+        const tUsed = this.data.trades.filter((t) => t.createdAt && dayKey(t.createdAt) === tk).length;
         stEl.textContent = 'Open: ' + openCnt + (openCnt ? ' (Live ' + mSg + '₹' + fmt(Math.abs(liveMtm), 0) + ')' : '') +
-          ' • Closed: ' + cl + (cl ? ' • WR: ' + Math.round((wins / cl) * 100) + '%' : '') + ' • Est. ~0.5Δ';
+          ' • Closed: ' + cl + (cl ? ' • WR: ' + Math.round((wins / cl) * 100) + '%' : '') +
+          (state.maxTradesDay === 0 ? '' : ' • Today: ' + tUsed + '/' + tCap) + ' • 20m Cooldown';
       }
       if (!this.data.trades.length) {
         listEl.innerHTML = '<div class="text-slate-500">Abhi koi auto paper trade nahi — naya live signal aate hi yahan entry lag jayegi.</div>';
@@ -1691,6 +1711,7 @@
           if (!t || (t.status !== 'OPEN' && t.status !== 'T1 HIT')) return;
           t.pnl = calcMtm(t);
           t.status = 'EXIT';
+          t.closedAt = Date.now();
           this.save(); this.render();
           toast('Paper Exit: ' + (t.pnl >= 0 ? '+' : '-') + '₹' + fmt(Math.abs(t.pnl), 0), false);
         });
@@ -3665,6 +3686,7 @@
 </script>
 </body>
 </html>
+
 
 
 
